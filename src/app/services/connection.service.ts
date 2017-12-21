@@ -44,10 +44,14 @@ export class ConnectionService {
     private parseParams(params, query, depth) {
         for(let q in query) {
             if (typeof query[q] === 'object') {
-                depth.push(q);
-                params = this.parseParams(params, query[q], depth);
+                let newDepth = [];
+                for(let d = 0; d < depth.lenfth; d++) {
+                    newDepth.push(depth[d]);
+                }
+                newDepth.push(q);
+                params = this.parseParams(params, query[q], newDepth);
             } else {
-                let s = q;
+                const s = q;
                 for(let d = 0; d < depth.length; d++) {
                     if (d > 0) {
                         s += '['+depth[d]+']';
