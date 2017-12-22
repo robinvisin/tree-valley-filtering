@@ -51,7 +51,7 @@ export class ConnectionService {
                 newDepth.push(q);
                 params = this.parseParams(params, query[q], newDepth);
             } else {
-                const s = q;
+                let s = q;
                 for(let d = 0; d < depth.length; d++) {
                     if (d > 0) {
                         s += '['+depth[d]+']';
