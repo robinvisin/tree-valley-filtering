@@ -6,7 +6,7 @@ import { RouterModule, Routes } from '@angular/router';
  * Put your componenets here that relate to your routes
  */
 // eg
-import { HomeComponent } from '../sections/home/home.component';
+import { HomeComponent } from '../views/home/home.component';
 
 // let's set the main routes
 const routes: Routes = [

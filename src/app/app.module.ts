@@ -21,7 +21,7 @@ import { ConnectionService } from './services/connection.service';
 import { InterceptorService } from './services/interceptor.service';
 
 // app sections
-import { HomeComponent } from './sections/home/home.component';
+import { HomeComponent } from './views/home/home.component';
 
 @NgModule({
   declarations: [
