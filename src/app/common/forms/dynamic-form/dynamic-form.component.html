@@ -1,0 +1,23 @@
+<div [formGroup]="form" class="dynamic-form form">
+    <div class="input-container" *ngFor="let input of inputs" [ngSwitch]="input.type" [ngClass]="input.size_class">
+        <!-- text input type -->
+        <mat-form-field class="input-field" *ngSwitchCase="'text'">
+            <input matInput [placeholder]="input.name" [type]="input.type" [formControlName]="input.field" (change)="checkDepend(input.field)">
+        </mat-form-field>
+
+        <!-- select input type -->
+        <mat-form-field *ngSwitchCase="'select'" class="input-field">
+            <mat-select [placeholder]="input.name" [formControlName]="input.field" (change)="checkDepend(input.field)">
+                <mat-option *ngFor="let option of selectOptions[input.options]" [value]="option.value">{{ option.name }}</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <!-- select if statement - dependent on a value of something else in the form -->
+        <mat-form-field *ngSwitchCase="'selectIf'" class="input-field">
+            <mat-select [placeholder]="input.name" [formControlName]="input.field" *ngIf="input.selectIf('select', form.controls[input.depend].value, selectOptions[input.dependOptions])">
+                <mat-option *ngFor="let option of input.selectIf('select', form.controls[input.depend].value, selectOptions[input.dependOptions])" [value]="option.value">{{ option.name }}</mat-option>
+            </mat-select>
+            <input matInput [placeholder]="input.name" [type]="input.type" [formControlName]="input.field" *ngIf="input.selectIf('input', form.controls[input.depend].value, selectOptions[input.dependOptions])">
+        </mat-form-field>        
+    </div>
+</div>

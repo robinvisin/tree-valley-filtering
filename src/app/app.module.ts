@@ -22,11 +22,15 @@ import { InterceptorService } from './services/interceptor.service';
 
 // app sections
 import { HomeComponent } from './views/home/home.component';
+import { DialogComponent } from './common/notification/dialog/dialog.component';
+import { DynamicFormComponent } from './common/forms/dynamic-form/dynamic-form.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-    HomeComponent
+    HomeComponent,
+    DialogComponent,
+    DynamicFormComponent
   ],
   imports: [
     BrowserModule,
