@@ -19,6 +19,7 @@ import { AppRouterModule } from './app-router/app-router.module';
 //services
 import { ConnectionService } from './services/connection.service';
 import { InterceptorService } from './services/interceptor.service';
+import { DialogService } from './common/notification/dialog/dialog.service';
 
 // app sections
 import { HomeComponent } from './views/home/home.component';
@@ -59,7 +60,7 @@ import { DynamicFormComponent } from './common/forms/dynamic-form/dynamic-form.c
     MatRadioModule,
     MatTooltipModule
   ],
-  providers: [ConnectionService, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
+  providers: [ConnectionService, DialogService, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
