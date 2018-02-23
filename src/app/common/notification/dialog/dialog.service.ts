@@ -32,4 +32,12 @@ export class DialogService {
 
         return dialogRef.afterClosed();
     }
+
+    customDialog(component, data) {
+        let dialogRef = this.dialog.open(component, {
+            data: data
+        });
+
+        return dialogRef.afterClosed();
+    }
 }
