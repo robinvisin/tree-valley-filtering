@@ -45,7 +45,7 @@ export class ConnectionService {
         for(let q in query) {
             if (typeof query[q] === 'object') {
                 let newDepth = [];
-                for(let d = 0; d < depth.lenfth; d++) {
+                for(let d = 0; d < depth.length; d++) {
                     newDepth.push(depth[d]);
                 }
                 newDepth.push(q);
