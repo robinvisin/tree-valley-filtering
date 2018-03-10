@@ -19,6 +19,10 @@ export class ConnectionService {
         return this.client.get(url);
     }
 
+    getContent(url):Observable<any> {
+        return this.client.get(url, {responseType: 'text'});   
+    }
+
     post(url, query, file?): Observable<any> {
         let params = new HttpParams();
 
