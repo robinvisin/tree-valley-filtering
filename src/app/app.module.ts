@@ -62,6 +62,7 @@ import { DynamicFormComponent } from './common/forms/dynamic-form/dynamic-form.c
     MatDialogModule
   ],
   providers: [ConnectionService, DialogService, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
+  entryComponents: [DialogComponent]
 })
 export class AppModule { }
