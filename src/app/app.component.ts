@@ -47,6 +47,7 @@ export class AppComponent {
 
 	checkPayload() {
 		this.ar.queryParams.subscribe(params => {
+			console.log('params', params);
 			if (params.signed_payload) {
 				// we have to decode this to get the store hash
 				// let buffer = new Buffer('base64');

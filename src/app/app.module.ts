@@ -19,9 +19,15 @@ import { InterceptorService } from './services/interceptor.service';
 import { DialogService } from './common/notification/dialog/dialog.service';
 import { DynamicFormService } from './common/forms/dynamic-form.service';
 
+// app sections
+import { HomeComponent } from './views/home/home.component';
+import { DialogComponent } from './common/notification/dialog/dialog.component';
+
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
+    HomeComponent,
+    DialogComponent
   ],
   imports: [
     BrowserModule,
@@ -50,7 +56,8 @@ import { DynamicFormService } from './common/forms/dynamic-form.service';
     MatTooltipModule,
     MatDialogModule
   ],
-  providers: [],
-  bootstrap: [AppComponent]
+  providers: [ConnectionService, DialogService, DynamicFormService, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
+  bootstrap: [AppComponent],
+  entryComponents: [DialogComponent]
 })
 export class AppModule { }
