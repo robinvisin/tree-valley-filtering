@@ -1,34 +1,124 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Headers, RequestOptions, URLSearchParams, Http, RequestMethod, Request } from '@angular/http';
+import { HttpClient, HttpHeaders, HttpParams, HttpParameterCodec } from '@angular/common/http';
 import { Observable } from 'rxjs';
+declare var window: any;
+declare var $: any;
 
 @Injectable()
 export class ConnectionService {
     headers: any = false;
+    trid: any = -1;
     constructor(
         private client: HttpClient,
-        private http: Http,
     ) { 
         this.headers = new HttpHeaders()
             .set('Content-Type', 'application/json');
+
+        const ua = window.navigator.userAgent;
+        const msie = ua.indexOf("MSIE ");
+        this.trid = ua.indexOf('Trident/');
+
     }
 
 
     get(url): Observable<any> {
-        return this.client.get(url);
-    }
-
-    getContent(url):Observable<any> {
-        return this.client.get(url, {responseType: 'text'});   
+    	if (this.trid > 0) {
+    		return new Observable(observer => {
+                this.IEFallback(url, {}, 'GET', false).then(data => {
+                    observer.next(data);
+                    observer.complete();
+                }, error => {
+                	Observable.throw(error);
+                })
+            });
+    	} else {
+        	return this.client.get(url);
+        }
     }
 
     post(url, query, file?): Observable<any> {
-        let params = new HttpParams();
+    	console.log('start post', url, query);
+        if (this.trid > 0) {
+        	return new Observable(observer => {
+                this.IEFallback(url, query, 'POST', false).then(data => {
+                	console.log('post response', data);
+                    observer.next(data);
+                    observer.complete();
+                }, error => {
+                	console.log('error post', url, query, error);
+                	Observable.throw(error);
+                })
+            });
+        } else {
+            let params = new HttpParams({ encoder: new WebHttpUrlEncodingCodec() });
 
-        params = this.parseParams(params, query, []);
+	        params = this.parseParams(params, query, []);
 
-        return this.client.post(url, params, this.headers);
+	        return this.client.post(url, params, this.headers);
+	    }
+    }
+
+    delete(url):Observable<any> {
+    	if (this.trid > 0) {
+    		return new Observable(observer => {
+                this.IEFallback(url, {}, 'DELETE', false).then(data => {
+                    observer.next(data);
+                    observer.complete();
+                }, error => {
+                	Observable.throw(error);
+                })
+            });
+    	} else {
+        	return this.client.delete(url, this.headers);
+        }
+    }
+
+    getPayload(url, query): Observable<any> {
+    	if (this.trid > 0) {
+    		return new Observable(observer => {
+                this.IEFallback(url, query, 'GET', true).then(data => {
+                    observer.next(data);
+                    observer.complete();
+                }, error => {
+                	Observable.throw(error);
+                })
+            });
+    	} else {
+        	return this.client.get(url, this.headers);
+        }
+    }
+
+    postPayload(url, query): Observable<any> {
+    	console.log('start post', url, query);
+    	if (this.trid > 0) {
+    		return new Observable(observer => {
+                this.IEFallback(url, query, 'POST', true).then(data => {
+                	console.log('post response', data);
+                    observer.next(data);
+                    observer.complete();
+                }, error => {
+                	console.log('error post', url, query, error);
+                	Observable.throw(error);
+                })
+            });
+    	} else {
+        	return this.client.post(url, query, this.headers);
+        }
+    }
+
+    putPayload(url, query): Observable<any> {
+    	if (this.trid > 0) {
+    		return new Observable(observer => {
+                this.IEFallback(url, query, 'PUT', true).then(data => {
+                    observer.next(data);
+                    observer.complete();
+                }, error => {
+                	Observable.throw(error);
+                })
+            });
+    	} else {
+        	return this.client.put(url, query, this.headers);
+        }
     }
 
     public serialize(query: any, prefix: any): any {
@@ -100,4 +190,52 @@ export class ConnectionService {
 
         return formData;
     }
+
+    private IEFallback(url, data, method, payload) {
+        if (!data)
+            data = {};
+
+        if (!method)
+            method = 'POST';
+
+        if (url.indexOf('minibc') > -1) {
+            data.storeID = window.storeID;
+            data.token = window.token;
+        } else if(url.indexOf('data.ribon.ca') > -1) {
+            data.token = window.data_token;
+        } else if(url.indexOf('mailer.ribon.ca') > -1) {
+            data.token = window.mailer_token;
+        }
+
+        let object:any = {
+            method: method,
+            url: url,
+            // async: false,
+            data: data
+        }
+        
+        if (payload) {
+            object.dataType = 'json';
+            object.contentType = "application/json";
+            object.data = JSON.stringify(object.data);
+        }
+
+        let formData = new FormData();
+        formData = this.parseQuery(formData, data, []);
+
+        return $.ajax(object);
+    }
 }
+
+
+/*
+* WebHttpUrlEncodingCodec
+* Fix for parameters not being correctly encoded
+* See: https://github.com/angular/angular/issues/11058
+*/
+class WebHttpUrlEncodingCodec implements HttpParameterCodec {
+ 	encodeKey(k: string): string { return encodeURIComponent(k); }
+ 	encodeValue(v: string): string { return encodeURIComponent(v); }
+ 	decodeKey(k: string): string { return decodeURIComponent(k); }
+ 	decodeValue(v: string) { return decodeURIComponent(v); }
+ }

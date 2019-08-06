@@ -34,9 +34,7 @@ export class DialogService {
     }
 
     customDialog(component, data) {
-        let dialogRef = this.dialog.open(component, {
-            data: data
-        });
+        let dialogRef = this.dialog.open(component, data);
 
         return dialogRef.afterClosed();
     }

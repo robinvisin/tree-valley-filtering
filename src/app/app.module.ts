@@ -1,10 +1,10 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HttpModule } from '@angular/http';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
+import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
 // material components
@@ -13,32 +13,20 @@ import { MatToolbarModule, MatDialogModule, MatSelectModule, MatCheckboxModule, 
 import { MatTableModule } from '@angular/material/table';
 import { CdkTableModule } from '@angular/cdk/table';
 
-// router
-import { AppRouterModule } from './app-router/app-router.module';
-
 //services
 import { ConnectionService } from './services/connection.service';
 import { InterceptorService } from './services/interceptor.service';
 import { DialogService } from './common/notification/dialog/dialog.service';
 import { DynamicFormService } from './common/forms/dynamic-form.service';
 
-// app sections
-import { HomeComponent } from './views/home/home.component';
-import { DialogComponent } from './common/notification/dialog/dialog.component';
-import { DynamicFormComponent } from './common/forms/dynamic-form/dynamic-form.component';
-
 @NgModule({
   declarations: [
-    AppComponent,
-    HomeComponent,
-    DialogComponent,
-    DynamicFormComponent
+    AppComponent
   ],
   imports: [
     BrowserModule,
-    AppRouterModule,
+    AppRoutingModule,
     FormsModule,
-    HttpModule,
     HttpClientModule,
     BrowserAnimationsModule,
     MatToolbarModule, 
@@ -62,8 +50,7 @@ import { DynamicFormComponent } from './common/forms/dynamic-form/dynamic-form.c
     MatTooltipModule,
     MatDialogModule
   ],
-  providers: [ConnectionService, DialogService, DynamicFormService, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
-  bootstrap: [AppComponent],
-  entryComponents: [DialogComponent]
+  providers: [],
+  bootstrap: [AppComponent]
 })
 export class AppModule { }
