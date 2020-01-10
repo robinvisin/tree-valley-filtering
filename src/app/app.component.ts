@@ -50,15 +50,18 @@ export class AppComponent {
 			console.log('params', params);
 			if (params.signed_payload) {
 				// we have to decode this to get the store hash
-				// let buffer = new Buffer('base64');
-				this.connection.get(`${window.ribon}/api/apps/parseSignature?signed_payload=${params.signed_payload}`).subscribe(data => {
-					if (data.sig && data.sig.store_hash) {
-						window.store = data.sig.store_hash;
-						this.refreshTokens();
-					} else {
-						this.refreshTokens();
-					}
-				});
+				try {
+					let split = params.signed_payload.split('.');
+					let data = JSON.parse(atob(split[0]));
+					console.log('data', data);
+					window.store = data.store_hash;
+					this.refreshTokens();
+				}
+
+				catch(e) {
+					console.log('e',e);
+					this.refreshTokens();
+				}
 			} else {
 				if (window.ribon && window.store) {
 					this.refreshTokens();
