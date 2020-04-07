@@ -77,6 +77,7 @@ import { DialogComponent } from './common/notification/dialog/dialog.component';
     MatTreeModule,
     MatChipsModule,
     MatAutocompleteModule,
+    DynamicFormService,
   ],
   providers: [ConnectionService, DialogService, DynamicFormService, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
   bootstrap: [AppComponent],
