@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "checkout-qehome": {
+    "base-app": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -67,18 +67,18 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "checkout-qehome:build"
+            "browserTarget": "base-app:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "checkout-qehome:build:production"
+              "browserTarget": "base-app:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "checkout-qehome:build"
+            "browserTarget": "base-app:build"
           }
         },
         "test": {
@@ -115,15 +115,15 @@
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
             "protractorConfig": "e2e/protractor.conf.js",
-            "devServerTarget": "checkout-qehome:serve"
+            "devServerTarget": "base-app:serve"
           },
           "configurations": {
             "production": {
-              "devServerTarget": "checkout-qehome:serve:production"
+              "devServerTarget": "base-app:serve:production"
             }
           }
         }
       }
     }},
-  "defaultProject": "checkout-qehome"
+  "defaultProject": "base-app"
 }
