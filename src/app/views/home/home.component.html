@@ -1,1 +1,7 @@
 <h1>DEMO APP Testing!</h1>
+<form *ngIf="form" [formGroup]="form">
+	<mat-form-field>
+		<input matInput formControlName="name" placeholder="Name">
+		<mat-error>Message</mat-error>
+	</mat-form-field>
+</form>

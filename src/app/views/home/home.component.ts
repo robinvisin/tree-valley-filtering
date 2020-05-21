@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { ConnectionService } from '../../services/connection.service';
+import { DynamicFormService } from '../../common/forms/dynamic-form.service';
+import { Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-home',
@@ -6,10 +9,16 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent implements OnInit {
+	form: any = false;
+	inputs: any = [
+		{ field: 'name', validator: Validators.compose([Validators.required, Validators.pattern('^[0-9]{4}-?[0-9]{4}-?[0-9]{4}-?[0-9]{3,4}_?$')])}
+	]
+	constructor(
+		private connection: ConnectionService,
+		private df: DynamicFormService,
+	) { }
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+	ngOnInit() {
+		this.form = this.df.createForm(this.inputs, { name: "Robin" });
+	}
 }
