@@ -1,26 +1,43 @@
 {
-  "compileOnSave": false,
-  "compilerOptions": {
-    "baseUrl": "./",
-    "outDir": "./dist/out-tsc",
-    "sourceMap": true,
-    "declaration": false,
-    "downlevelIteration": true,
-    "experimentalDecorators": true,
-    "module": "esnext",
-    "moduleResolution": "node",
-    "importHelpers": true,
-    "target": "es2015",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2018",
-      "dom"
-    ]
-  },
-  "angularCompilerOptions": {
-    "fullTemplateTypeCheck": true,
-    "strictInjectionParameters": true
-  }
+    "compilerOptions": {
+        "module": "esnext",
+        "importHelpers": true,
+        "baseUrl": "./",
+        "experimentalDecorators": true,
+        "sourceMap": true,
+        "outDir": "./dist/out-tsc",
+        "lib": [
+            "es2018",
+            "dom"
+        ],
+        "declaration": false,
+        "downlevelIteration": true,
+        "paths": {
+            "@common/*": [
+                "./src/app/common/*"
+            ],
+            "@view/*": [
+                "./src/app/views/*"
+            ],
+            "@app/*": [
+                "./src/app/*"
+            ],
+            "@service/*": [
+                "./src/app/services/*"
+            ],
+            "@pipe/*": [
+                "./src/app/pipes/*"
+            ]
+        },
+        "moduleResolution": "node",
+        "target": "es2015",
+        "typeRoots": [
+            "node_modules/@types"
+        ]
+    },
+    "compileOnSave": false,
+    "angularCompilerOptions": {
+        "strictInjectionParameters": true,
+        "fullTemplateTypeCheck": true
+    }
 }
