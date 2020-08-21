@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { ConnectionService } from './services/connection.service';
+import { ConnectionService } from '@service/connection.service';
+import { AppService } from '@service/app.service';
 import { ActivatedRoute } from '@angular/router';
 
 declare var window: any;
@@ -15,8 +16,14 @@ export class AppComponent {
 	constructor(
 		private connection: ConnectionService,
 		private ar: ActivatedRoute,
+		public app: AppService
 	) {
 		this.checkPayload();
+		this.app.loading = true;
+
+		setTimeout(() => {
+			this.app.loading = false;
+		}, 2500);
 	}
 
 	refreshTokens() {
