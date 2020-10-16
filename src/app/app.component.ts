@@ -34,6 +34,7 @@ export class AppComponent {
 				let data = JSON.parse(atob(split[0]));
 				console.log('data', data);
 				window.store = data.store_hash;
+				this.valid = true;
 			}
 
 			catch(e) {
