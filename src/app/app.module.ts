@@ -45,12 +45,14 @@ import { DynamicFormService } from './common/forms/dynamic-form.service';
 // app sections
 import { HomeComponent } from './views/home/home.component';
 import { DialogComponent } from './common/notification/dialog/dialog.component';
+import { FilterPipe } from './pipes/filter.pipe';
 
 @NgModule({
   declarations: [
     AppComponent,
     HomeComponent,
-    DialogComponent
+    DialogComponent,
+    FilterPipe
   ],
   imports: [
     BrowserModule,
