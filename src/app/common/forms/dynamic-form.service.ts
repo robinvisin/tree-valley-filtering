@@ -33,7 +33,7 @@ export class DynamicFormService {
 
         for(let f = 0; f < fields.length; f++) {
             let value = '';
-            if (fields[f].value) {
+            if (fields[f].value || fields[f].value === false) {
                 value = fields[f].value;
             }
 
@@ -65,7 +65,7 @@ export class DynamicFormService {
 
         for(let f = 0; f < fields.length; f++) {
             let value = '';
-            if (fields[f].value) {
+            if (fields[f].value || fields[f].value === false) {
                 value = fields[f].value;
             }
 
