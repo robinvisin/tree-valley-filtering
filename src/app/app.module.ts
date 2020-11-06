@@ -88,7 +88,7 @@ import { FilterPipe } from './pipes/filter.pipe';
     MatDatepickerModule,
     MatNativeDateModule,
   ],
-  providers: [ConnectionService, DialogService, DynamicFormService, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
+  providers: [ConnectionService, DialogService, DynamicFormService, FilterPipe, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
   bootstrap: [AppComponent],
   entryComponents: [DialogComponent]
 })
