@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DialogComponent } from './dialog.component';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Injectable()
 export class DialogService {
