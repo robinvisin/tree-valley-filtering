@@ -11,7 +11,9 @@ import { Validators } from '@angular/forms';
 export class HomeComponent implements OnInit {
 	form: any = false;
 	inputs: any = [
-		{ field: 'name', validator: Validators.compose([Validators.required, Validators.pattern('^[0-9]{4}-?[0-9]{4}-?[0-9]{4}-?[0-9]{3,4}_?$')])}
+		{ field: 'name', validator: Validators.compose([Validators.required, Validators.pattern('^[0-9]{4}-?[0-9]{4}-?[0-9]{4}-?[0-9]{3,4}_?$')])},
+		{ field: 'url' },
+		{ field: 'cannonical' }
 	]
 	constructor(
 		private connection: ConnectionService,
@@ -19,6 +21,10 @@ export class HomeComponent implements OnInit {
 	) { }
 
 	ngOnInit() {
-		this.form = this.df.createForm(this.inputs, { name: "Robin" });
+		this.form = this.df.createForm(this.inputs, { name: "Robin", url: 'some url', cannonical: 'cannonical variable' });
+	}
+
+	async submitForm() {
+		console.log('form', this.form);
 	}
 }

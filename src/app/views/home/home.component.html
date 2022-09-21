@@ -1,7 +1,14 @@
 <h1>DEMO APP Testing!</h1>
-<form *ngIf="form" [formGroup]="form">
+<form *ngIf="form" [formGroup]="form" (submit)="submitForm()">
 	<mat-form-field>
 		<input matInput formControlName="name" placeholder="Name">
 		<mat-error>Message</mat-error>
 	</mat-form-field>
+
+	<mat-form-field>
+		<mat-label>URL</mat-label>
+		<input matInput formControlName="url">
+	</mat-form-field>
+
+	<button type="subtmi" mat-flat-button>Submit</button>
 </form>
