@@ -18,7 +18,7 @@ export class AppService {
 	timeout(ms) {
 		return new Promise((resolve, reject) => {
 			setTimeout(() => {
-				resolve();
+				resolve(true);
 			}, ms);
 		});
 	}
