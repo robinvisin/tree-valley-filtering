@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams, HttpParameterCodec } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 declare var window: any;
 declare var $: any;
 
@@ -28,7 +28,7 @@ export class ConnectionService {
                     observer.next(data);
                     observer.complete();
                 }, error => {
-                	Observable.throw(error);
+                	throwError(() => error);
                 })
             });
     	} else {
@@ -46,7 +46,7 @@ export class ConnectionService {
                     observer.complete();
                 }, error => {
                 	console.log('error post', url, query, error);
-                	Observable.throw(error);
+                	throwError(() => error);(error);
                 })
             });
         } else {
@@ -65,7 +65,7 @@ export class ConnectionService {
                     observer.next(data);
                     observer.complete();
                 }, error => {
-                	Observable.throw(error);
+                	throwError(() => error);(error);
                 })
             });
     	} else {
@@ -80,7 +80,7 @@ export class ConnectionService {
                     observer.next(data);
                     observer.complete();
                 }, error => {
-                	Observable.throw(error);
+                	throwError(() => error);(error);
                 })
             });
     	} else {
@@ -98,7 +98,7 @@ export class ConnectionService {
                     observer.complete();
                 }, error => {
                 	console.log('error post', url, query, error);
-                	Observable.throw(error);
+                	throwError(() => error);(error);
                 })
             });
     	} else {
@@ -113,7 +113,7 @@ export class ConnectionService {
                     observer.next(data);
                     observer.complete();
                 }, error => {
-                	Observable.throw(error);
+                	throwError(() => error);(error);
                 })
             });
     	} else {
