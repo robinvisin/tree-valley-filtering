@@ -11,6 +11,7 @@ export class AppService {
 	) { }
 
 	handleError(e) {
+		console.log('error', e);
 		this.loading = false;
 		this.snack.open(e.message ? e.message : 'Error!', "", { duration: 4000, panelClass: 'error' });
 	}
@@ -105,5 +106,12 @@ export class AppService {
 		let s = "000000000" + num;
 		if (!len) len = 4;
 	    return s.substr(s.length - len);
+	}
+
+	updateCaseWords(string) {
+		let words = string.split(" ");
+		return words.map(word => {
+			return word[0].toUpperCase() + word.substring(1);
+		}).join(' ');
 	}
 }

@@ -3,7 +3,9 @@ import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest } from '@angular/c
 import { Observable } from 'rxjs';
 declare var window: any;
 
-@Injectable()
+@Injectable({
+	providedIn: 'root'
+})
 export class InterceptorService implements HttpInterceptor {
     intercept (req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         if (window.ribon_data && window.ribon_data != "" && req.url.indexOf(window.ribon_data) > -1) {

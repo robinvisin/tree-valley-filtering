@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Validators, FormBuilder, FormGroup } from '@angular/forms';
 
-@Injectable()
-export class DynamicFormService {
-    inputs: any = {};
+@Injectable({
+  providedIn: 'root'
+})
+export class FormService {
+	inputs: any = {};
     values: any = false;
     form: FormGroup;
     existingform: any = false;
@@ -83,12 +85,11 @@ export class DynamicFormService {
                 if (fields[f].validator) {
                     inputs[fields[f].field] = [value, fields[f].validator];
                 } else {
-                    inputs[fields[f].field] = [value, Validators.required];
+                    inputs[fields[f].field] = [value];
                 }
             }
         }
 
         return this.fb.group(inputs);
     }
-
 }

@@ -19,21 +19,17 @@ export class AppComponent {
 		public app: AppService
 	) {
 		this.checkPayload();
-		// this.app.loading = true;
-
-		// setTimeout(() => {
-		// 	this.app.loading = false;
-		// }, 2500);
 	}
 
 	checkPayload() {
-		let signed_payload = new URLSearchParams(window.location.search).get('signed_payload');
+		let signed_payload = new URLSearchParams(window.location.search).get('signed_payload_jwt');
 		if (signed_payload) {
 			try {
 				let split = signed_payload.split('.');
 				let data = JSON.parse(atob(split[0]));
 				console.log('data', data);
 				window.store = data.store_hash;
+				window.signed_payload = signed_payload;
 				this.valid = true;
 			}
 

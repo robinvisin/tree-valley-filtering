@@ -1,18 +1,11 @@
 import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 
-/**
- * Put your componenets here that relate to your routes
- */
-// eg
-import { HomeComponent } from './views/home/home.component';
-
+import { HomeComponent } from '@view/home/home.component';
 
 const routes: Routes = [
-	// this is the main screen after the app has been installed
-    { path: '', component: HomeComponent },
-
-    // fallback to a specific route
+	{ path: '', component: HomeComponent },
+	// fallback to a specific route
     { path: '**', redirectTo: ''}
 ];
 

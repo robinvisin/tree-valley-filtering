@@ -1,5 +1,5 @@
-import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -31,28 +31,26 @@ import { CdkTableModule } from '@angular/cdk/table';
 import { MatTreeModule } from '@angular/material/tree';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { LayoutModule } from '@angular/cdk/layout';
 
 //services
-import { ConnectionService } from './services/connection.service';
-import { InterceptorService } from './services/interceptor.service';
-import { DialogService } from './common/notification/dialog/dialog.service';
-import { DynamicFormService } from './common/forms/dynamic-form.service';
+import { ConnectionService } from '@service/connection.service';
+import { InterceptorService } from '@service/interceptor.service';
+import { DialogService } from '@service/dialog.service';
+import { FormService } from '@service/form.service';
 
-// app sections
-import { HomeComponent } from './views/home/home.component';
-import { DialogComponent } from './common/notification/dialog/dialog.component';
 import { FilterPipe } from './pipes/filter.pipe';
+import { HomeComponent } from './views/home/home.component';
+import { DialogComponent } from './views/dialog/dialog.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     HomeComponent,
     DialogComponent,
-    FilterPipe
+    FilterPipe,
   ],
   imports: [
     BrowserModule,
@@ -83,13 +81,11 @@ import { FilterPipe } from './pipes/filter.pipe';
     MatTreeModule,
     MatChipsModule,
     MatAutocompleteModule,
-    MatTabsModule,
     MatSnackBarModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
+    DragDropModule,
+    LayoutModule,
   ],
-  providers: [ConnectionService, DialogService, DynamicFormService, FilterPipe, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
-  bootstrap: [AppComponent],
-  entryComponents: [DialogComponent]
+  providers: [ConnectionService, DialogService, FormService, FilterPipe, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
+  bootstrap: [AppComponent]
 })
 export class AppModule { }

@@ -1,241 +1,154 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams, HttpParameterCodec } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-declare var window: any;
-declare var $: any;
+import { HttpClient, HttpHeaders, HttpRequest, HttpParams, HttpParameterCodec } from '@angular/common/http';
+// import { Headers, RequestOptions, URLSearchParams, Http, RequestMethod, Request } from '@angular/http';
+import { Observable } from 'rxjs';
 
 @Injectable()
 export class ConnectionService {
-    headers: any = false;
-    trid: any = -1;
-    constructor(
-        private client: HttpClient,
-    ) { 
-        this.headers = new HttpHeaders()
-            .set('Content-Type', 'application/json');
-
-        const ua = window.navigator.userAgent;
-        const msie = ua.indexOf("MSIE ");
-        this.trid = ua.indexOf('Trident/');
-
-    }
+	headers: any = false;
+	constructor(
+		private client: HttpClient,
+		// private http: Http,
+	) {
+		this.headers = new HttpHeaders()
+			.set('Content-Type', 'application/json');
+	}
 
 
-    get(url): Observable<any> {
-    	if (this.trid > 0) {
-    		return new Observable(observer => {
-                this.IEFallback(url, {}, 'GET', false).then(data => {
-                    observer.next(data);
-                    observer.complete();
-                }, error => {
-                	throwError(() => error);
-                })
-            });
-    	} else {
-        	return this.client.get(url);
-        }
-    }
+	get(url): Observable<any> {
+		return this.client.get(url);
+	}
 
-    post(url, query, file?): Observable<any> {
-    	console.log('start post', url, query);
-        if (this.trid > 0) {
-        	return new Observable(observer => {
-                this.IEFallback(url, query, 'POST', false).then(data => {
-                	console.log('post response', data);
-                    observer.next(data);
-                    observer.complete();
-                }, error => {
-                	console.log('error post', url, query, error);
-                	throwError(() => error);(error);
-                })
-            });
-        } else {
-            let params = new HttpParams({ encoder: new WebHttpUrlEncodingCodec() });
+	getContent(url): Observable<any> {
+		return this.client.get(url, { responseType: 'text' });
+	}
 
-	        params = this.parseParams(params, query, []);
+	post(url, query, file?): Observable<any> {
+		if (file) {
+			let formData = new FormData();
+			formData = this.parseQuery(formData, query, []);
+			formData.append('file', file);
+			return this.client.post(url, formData, this.headers);
+		} else {
+			let params = new HttpParams({ encoder: new CustomEncoder() });
+			params = this.parseParams(params, query, []);
+			return this.client.post(url, params, this.headers);
+		}
+	}
 
-	        return this.client.post(url, params, this.headers);
-	    }
-    }
+	trackFileUploadProgress(url, query, file): Observable<any> {
+		let formData = new FormData();
+		formData = this.parseQuery(formData, query, []);
+		formData.append('file', file);
+		const req = new HttpRequest('POST', url, formData, {
+			reportProgress: true
+		});
 
-    delete(url):Observable<any> {
-    	if (this.trid > 0) {
-    		return new Observable(observer => {
-                this.IEFallback(url, {}, 'DELETE', false).then(data => {
-                    observer.next(data);
-                    observer.complete();
-                }, error => {
-                	throwError(() => error);(error);
-                })
-            });
-    	} else {
-        	return this.client.delete(url, this.headers);
-        }
-    }
+		return this.client.request(req);
+	}
 
-    getPayload(url, query): Observable<any> {
-    	if (this.trid > 0) {
-    		return new Observable(observer => {
-                this.IEFallback(url, query, 'GET', true).then(data => {
-                    observer.next(data);
-                    observer.complete();
-                }, error => {
-                	throwError(() => error);(error);
-                })
-            });
-    	} else {
-        	return this.client.get(url, this.headers);
-        }
-    }
+	put(url, query, file?): Observable<any> {
+		let params = new HttpParams({ encoder: new CustomEncoder() });
 
-    postPayload(url, query): Observable<any> {
-    	console.log('start post', url, query);
-    	if (this.trid > 0) {
-    		return new Observable(observer => {
-                this.IEFallback(url, query, 'POST', true).then(data => {
-                	console.log('post response', data);
-                    observer.next(data);
-                    observer.complete();
-                }, error => {
-                	console.log('error post', url, query, error);
-                	throwError(() => error);(error);
-                })
-            });
-    	} else {
-        	return this.client.post(url, query, this.headers);
-        }
-    }
+		params = this.parseParams(params, query, []);
 
-    putPayload(url, query): Observable<any> {
-    	if (this.trid > 0) {
-    		return new Observable(observer => {
-                this.IEFallback(url, query, 'PUT', true).then(data => {
-                    observer.next(data);
-                    observer.complete();
-                }, error => {
-                	throwError(() => error);(error);
-                })
-            });
-    	} else {
-        	return this.client.put(url, query, this.headers);
-        }
-    }
+		return this.client.put(url, params, this.headers);
+	}
 
-    public serialize(query: any, prefix: any): any {
-        let str = [];
-        for(let p in query) {
-            if (query.hasOwnProperty(p)) {
-                var k = prefix ? prefix + "[" + p + "]" : p, v = query[p];
-                str.push((v !== null && typeof v === "object") ?
-                    this.serialize(v, k) :
-                    k + "=" + encodeURIComponent(v));
-            }
-        }
+	delete(url, query?): Observable<any> {
+		let params = new HttpParams({ encoder: new CustomEncoder() });
+		params = this.parseParams(params, query, []);
+		return this.client.delete(url, { params: params });
+	}
 
-        return str.join("&");
-    }
+	public serialize(query: any, prefix: any): any {
+		let str = [];
+		for (let p in query) {
+			if (query.hasOwnProperty(p)) {
+				var k = prefix ? prefix + "[" + p + "]" : p, v = query[p];
+				str.push((v !== null && typeof v === "object") ?
+					this.serialize(v, k) :
+					k + "=" + encodeURIComponent(v));
+			}
+		}
 
-    private parseParams(params, query, depth) {
-        for(let q in query) {
-            if (typeof query[q] === 'object') {
-                let newDepth = [];
-                for(let d = 0; d < depth.length; d++) {
-                    newDepth.push(depth[d]);
-                }
-                newDepth.push(q);
-                params = this.parseParams(params, query[q], newDepth);
-            } else {
-                let s = q;
-                for(let d = 0; d < depth.length; d++) {
-                    if (d > 0) {
-                        s += '['+depth[d]+']';
-                    } else {
-                        s = depth[d];
-                    }
+		return str.join("&");
+	}
 
-                    if (d === depth.length - 1) {
-                        s += '['+q+']';
-                    }
-                }
+	private parseParams(params, query, depth) {
+		for (let q in query) {
+			if (typeof query[q] === 'object') {
+				let newDepth = [];
+				for (let d = 0; d < depth.length; d++) {
+					newDepth.push(depth[d]);
+				}
+				newDepth.push(q);
+				params = this.parseParams(params, query[q], newDepth);
+			} else {
+				let s = q;
+				for (let d = 0; d < depth.length; d++) {
+					if (d > 0) {
+						s += '[' + depth[d] + ']';
+					} else {
+						s = depth[d];
+					}
 
-                params = params.append(s, query[q]);
-            }
-        }
+					if (d === depth.length - 1) {
+						s += '[' + q + ']';
+					}
+				}
 
-        return params;
-    }
+				params = params.append(s, query[q]);
+			}
+		}
 
-    private parseQuery(formData: any, query: any, depth: any) {
-        for(let q in query) {
-            if (typeof query[q] === 'object') {
-                depth.push(q);
-                formData = this.parseQuery(formData, query[q], depth);
-            } else {
-                let s = q;
-                for(let d = 0; d < depth.length; d++) {
-                    if (d > 0) {
-                        s += '['+depth[d]+']';
-                    } else {
-                        s = depth[d];
-                    }
+		return params;
+	}
 
-                    if (d === depth.length - 1) {
-                        s += '['+q+']';
-                    }
-                }
+	private parseQuery(formData: any, query: any, depth: any) {
+		for (let q in query) {
+			if (typeof query[q] === 'object') {
+				depth.push(q);
+				formData = this.parseQuery(formData, query[q], depth);
+			} else {
+				let s = q;
+				for (let d = 0; d < depth.length; d++) {
+					if (d > 0) {
+						s += '[' + depth[d] + ']';
+					} else {
+						s = depth[d];
+					}
 
-                formData.append(s, query[q]);
-            }
-        }
+					if (d === depth.length - 1) {
+						s += '[' + q + ']';
+					}
+				}
 
-        return formData;
-    }
+				formData.append(s, query[q]);
+			}
+		}
 
-    private IEFallback(url, data, method, payload) {
-        if (!data)
-            data = {};
-
-        if (!method)
-            method = 'POST';
-
-        if (url.indexOf('minibc') > -1) {
-            data.storeID = window.storeID;
-            data.token = window.token;
-        } else if(url.indexOf('data.ribon.ca') > -1) {
-            data.token = window.data_token;
-        } else if(url.indexOf('mailer.ribon.ca') > -1) {
-            data.token = window.mailer_token;
-        }
-
-        let object:any = {
-            method: method,
-            url: url,
-            // async: false,
-            data: data
-        }
-        
-        if (payload) {
-            object.dataType = 'json';
-            object.contentType = "application/json";
-            object.data = JSON.stringify(object.data);
-        }
-
-        let formData = new FormData();
-        formData = this.parseQuery(formData, data, []);
-
-        return $.ajax(object);
-    }
+		return formData;
+	}
 }
 
+/**
+ * Need a custom encoder for plus signs
+ */
+class CustomEncoder implements HttpParameterCodec {
+	encodeKey(key: string): string {
+		return encodeURIComponent(key);
+	}
 
-/*
-* WebHttpUrlEncodingCodec
-* Fix for parameters not being correctly encoded
-* See: https://github.com/angular/angular/issues/11058
-*/
-class WebHttpUrlEncodingCodec implements HttpParameterCodec {
- 	encodeKey(k: string): string { return encodeURIComponent(k); }
- 	encodeValue(v: string): string { return encodeURIComponent(v); }
- 	decodeKey(k: string): string { return decodeURIComponent(k); }
- 	decodeValue(v: string) { return decodeURIComponent(v); }
- }
+	encodeValue(value: string): string {
+		return encodeURIComponent(value);
+	}
+
+	decodeKey(key: string): string {
+		return decodeURIComponent(key);
+	}
+
+	decodeValue(value: string): string {
+		return decodeURIComponent(value);
+	}
+}

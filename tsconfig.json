@@ -1,43 +1,40 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
 {
-    "compilerOptions": {
-        "module": "esnext",
-        "importHelpers": true,
-        "baseUrl": "./",
-        "experimentalDecorators": true,
-        "sourceMap": true,
-        "outDir": "./dist/out-tsc",
-        "lib": [
-            "es2018",
-            "dom"
-        ],
-        "declaration": false,
-        "downlevelIteration": true,
-        "paths": {
-            "@common/*": [
-                "./src/app/common/*"
-            ],
-            "@view/*": [
-                "./src/app/views/*"
-            ],
-            "@app/*": [
-                "./src/app/*"
-            ],
-            "@service/*": [
-                "./src/app/services/*"
-            ],
-            "@pipe/*": [
-                "./src/app/pipes/*"
-            ]
-        },
-        "moduleResolution": "node",
-        "target": "es2015",
-        "typeRoots": [
-            "node_modules/@types"
-        ]
-    },
-    "compileOnSave": false,
-    "angularCompilerOptions": {
-        "strictInjectionParameters": true,
-        "fullTemplateTypeCheck": true
-    }
+	"compileOnSave": false,
+	"compilerOptions": {
+		"baseUrl": "./",
+		"outDir": "./dist/out-tsc",
+		"forceConsistentCasingInFileNames": true,
+		"strict": false,
+		"noImplicitOverride": true,
+		"noPropertyAccessFromIndexSignature": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"sourceMap": true,
+		"declaration": false,
+		"downlevelIteration": true,
+		"experimentalDecorators": true,
+		"moduleResolution": "node",
+		"importHelpers": true,
+		"target": "ES2022",
+		"module": "ES2022",
+		"useDefineForClassFields": false,
+		"paths": {
+			"@common/*": ["./src/app/common/*"],
+			"@view/*": ["./src/app/views/*"],
+			"@app/*": ["./src/app/*"],
+			"@service/*": ["./src/app/services/*"],
+			"@pipe/*": ["./src/app/pipes/*"]
+		},
+		"lib": [
+			"ES2022",
+			"dom"
+		]
+	},
+	"angularCompilerOptions": {
+		"enableI18nLegacyMessageIdFormat": false,
+		"strictInjectionParameters": false,
+		"strictInputAccessModifiers": false,
+		"strictTemplates": false
+	}
 }

@@ -1,93 +1,39 @@
 
 // Custom Theming for Angular Material
 // For more information: https://material.angular.io/guide/theming
-@import '~@angular/material/theming';
+@use '@angular/material' as mat;
 // Plus imports for other components in your app.
 
 // Include the common styles for Angular Material. We include this here so that you only
 // have to load a single css file for Angular Material in your app.
 // Be sure that you only ever include this mixin once!
-@include mat-core();
+@include mat.core();
 
 // Define the palettes for your theme using the Material Design palettes available in palette.scss
 // (imported above). For each palette, you can optionally specify a default, lighter, and darker
 // hue. Available color palettes: https://material.io/design/color/
-$checkout-qehome-primary: mat-palette($mat-indigo);
-$checkout-qehome-accent: mat-palette($mat-pink, A200, A100, A400);
+$ng-latest-primary: mat.define-palette(mat.$indigo-palette);
+$ng-latest-accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
 
 // The warn palette is optional (defaults to red).
-$checkout-qehome-warn: mat-palette($mat-red);
+$ng-latest-warn: mat.define-palette(mat.$red-palette);
 
-// Create the theme object (a Sass map containing all of the palettes).
-$checkout-qehome-theme: mat-light-theme($checkout-qehome-primary, $checkout-qehome-accent, $checkout-qehome-warn);
+// Create the theme object. A theme consists of configurations for individual
+// theming systems such as "color" or "typography".
+$ng-latest-theme: mat.define-light-theme((
+  color: (
+    primary: $ng-latest-primary,
+    accent: $ng-latest-accent,
+    warn: $ng-latest-warn,
+  )
+));
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
-@include angular-material-theme($checkout-qehome-theme);
+@include mat.all-component-themes($ng-latest-theme);
 
 /* You can add global styles to this file, and also import other style files */
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
-.no-tabs {
-    border: none !important;
-    .mat-tab-header {
-        display: none !important;
-    }
-    .mat-tab-labels {
-        display: none !important;
-    }
-    .mat-tab-links {
-        display: none !important;
-    }
-}
-.small-icons {
-	margin-left: 1rem;
-	padding: 0 1rem 0.2rem 1.5rem !important;
-	mat-icon {
-		line-height: 18px;
-		margin: 0 0.5rem 0 -1rem;
-		font-size: 18px;
-		width: 18px;
-		height: 18px;
-	}
-	span {
-		font-size: 14px;
-		font-weight: 400;
-		line-height: 18px;
-	}
-	&.right-icons {
-		padding: 0 1.5rem 0.2rem 1rem !important;
-		mat-icon {
-			margin: 0 -1rem 0 0.5rem;
-		}
-	}
-}
-[hidden] {
-	display: none !important;
-}
-.mat-snack-bar-container {
-	&.error {
-		background-color: #d32f2f;
-		color: #FFF;
-		button {
-			color: #FFF;
-		}
-	}
-	&.success {
-		background-color: #388E3C;
-		color: #FFF;
-		button {
-			color: #FFF;
-		}
-	}
-}
-mat-form-field {
-	&.white {
-		.mat-form-field-outline {
-			border-radius: 4px;
-			background-color: #FFF;
-		}
-	}
-}

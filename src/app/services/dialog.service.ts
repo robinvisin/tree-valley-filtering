@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
-import { DialogComponent } from './dialog.component';
+import { DialogComponent } from '@view/dialog/dialog.component';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class DialogService {
 
     constructor(
@@ -39,3 +41,4 @@ export class DialogService {
         return dialogRef.afterClosed();
     }
 }
+
