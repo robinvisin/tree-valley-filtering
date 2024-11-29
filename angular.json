@@ -65,10 +65,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "ng-latest:build:production"
+              "buildTarget": "ng-latest:build:production"
             },
             "development": {
-              "browserTarget": "ng-latest:build:development"
+              "buildTarget": "ng-latest:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -76,7 +76,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "ng-latest:build"
+            "buildTarget": "ng-latest:build"
           }
         },
         "test": {

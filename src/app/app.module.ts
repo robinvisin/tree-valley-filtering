@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -45,47 +45,40 @@ import { FilterPipe } from './pipes/filter.pipe';
 import { HomeComponent } from './views/home/home.component';
 import { DialogComponent } from './views/dialog/dialog.component';
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    HomeComponent,
-    DialogComponent,
-    FilterPipe,
-  ],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    FormsModule,
-    HttpClientModule,
-    BrowserAnimationsModule,
-    MatToolbarModule, 
-    MatSidenavModule, 
-    MatIconModule, 
-    MatProgressBarModule, 
-    MatPaginatorModule, 
-    MatButtonModule, 
-    MatListModule, 
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatProgressSpinnerModule,
-    MatTableModule,
-    CdkTableModule,
-    ReactiveFormsModule,
-    MatSlideToggleModule,
-    MatSelectModule,
-    MatCheckboxModule,
-    MatRadioModule,
-    MatTooltipModule,
-    MatDialogModule,
-    MatTreeModule,
-    MatChipsModule,
-    MatAutocompleteModule,
-    MatSnackBarModule,
-    DragDropModule,
-    LayoutModule,
-  ],
-  providers: [ConnectionService, DialogService, FormService, FilterPipe, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+        HomeComponent,
+        DialogComponent,
+        FilterPipe,
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        AppRoutingModule,
+        FormsModule,
+        BrowserAnimationsModule,
+        MatToolbarModule,
+        MatSidenavModule,
+        MatIconModule,
+        MatProgressBarModule,
+        MatPaginatorModule,
+        MatButtonModule,
+        MatListModule,
+        MatCardModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatProgressSpinnerModule,
+        MatTableModule,
+        CdkTableModule,
+        ReactiveFormsModule,
+        MatSlideToggleModule,
+        MatSelectModule,
+        MatCheckboxModule,
+        MatRadioModule,
+        MatTooltipModule,
+        MatDialogModule,
+        MatTreeModule,
+        MatChipsModule,
+        MatAutocompleteModule,
+        MatSnackBarModule,
+        DragDropModule,
+        LayoutModule], providers: [ConnectionService, DialogService, FormService, FilterPipe, { provide: HTTP_INTERCEPTORS, useClass: InterceptorService, multi: true }, provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule { }
