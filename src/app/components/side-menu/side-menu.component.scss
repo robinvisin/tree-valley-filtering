@@ -1,0 +1,32 @@
+.side-menu-container {
+  padding: 16px;
+  
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  mat-nav-list {
+    a.selected {
+      background-color: rgba(0, 0, 0, 0.04);
+      font-weight: 500;
+    }
+  }
+
+  .refine-section {
+    margin-top: 24px;
+    
+    h3 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+  }
+
+  .no-categories {
+    padding: 16px;
+    color: #666;
+    font-style: italic;
+  }
+}

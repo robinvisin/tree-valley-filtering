@@ -1,0 +1,23 @@
+@if (totalPages > 1) {
+  <div class="pagination-container">
+    <button mat-icon-button (click)="onPrevious()" [disabled]="currentPage === 0">
+      <mat-icon>navigate_before</mat-icon>
+    </button>
+    
+    @for (page of pages; track page) {
+      @if (page === -1) {
+        <span class="ellipsis">...</span>
+      } @else {
+        <button mat-button 
+          [class.active]="page === currentPage" 
+          (click)="onPageClick(page)">
+          {{ page + 1 }}
+        </button>
+      }
+    }
+    
+    <button mat-icon-button (click)="onNext()" [disabled]="currentPage === totalPages - 1">
+      <mat-icon>navigate_next</mat-icon>
+    </button>
+  </div>
+}

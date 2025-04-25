@@ -1,0 +1,25 @@
+<div class="filter-bar-container">
+  <div class="search-container">
+    <mat-form-field appearance="outline">
+      <mat-label>Search plants</mat-label>
+      <input matInput [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+      <button *ngIf="searchText" matSuffix mat-icon-button aria-label="Clear" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+      <button matSuffix mat-icon-button aria-label="Search" (click)="onSearch()">
+        <mat-icon>search</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+  
+  <div class="sort-container">
+    <label>Sort By: </label>
+    <mat-form-field appearance="outline">
+      <mat-select [(ngModel)]="sortOption" (selectionChange)="onSortChange()">
+        @for (option of sortOptions; track option) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+</div>

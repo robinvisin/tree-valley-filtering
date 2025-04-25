@@ -5,9 +5,10 @@ import { provideRouter } from '@angular/router';
 import { HomeComponent } from '@view/home/home.component';
 
 const routes: Routes = [
-	{ path: '', component: HomeComponent },
-	// fallback to a specific route
-    { path: '**', redirectTo: ''}
+  { path: '', component: HomeComponent },
+  { path: 'category/:categoryId', component: HomeComponent },
+  // fallback to a specific route
+  { path: '**', redirectTo: ''}
 ];
 
 @NgModule({

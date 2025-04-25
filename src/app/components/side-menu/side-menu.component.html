@@ -1,0 +1,17 @@
+<div class="side-menu-container">
+  <h2>Categories</h2>
+  <mat-nav-list>
+    @for (category of categories; track category.id) {
+      <a mat-list-item (click)="selectCategory(category.id)" [class.selected]="selectedCategoryId === category.id">
+        {{ category.name }}
+      </a>
+    }
+    @if (categories.length === 0) {
+      <div class="no-categories">Loading categories...</div>
+    }
+  </mat-nav-list>
+  <div class="refine-section">
+    <h3>Refine by</h3>
+    <p>No filters applied</p>
+  </div>
+</div>
