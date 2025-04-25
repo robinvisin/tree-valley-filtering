@@ -45,13 +45,15 @@ import { FilterPipe } from './pipes/filter.pipe';
 import { HomeComponent } from './views/home/home.component';
 import { DialogComponent } from './views/dialog/dialog.component';
 
-@NgModule({ declarations: [
+@NgModule({
+    declarations: [],
+    bootstrap: [AppComponent], 
+    imports: [
         AppComponent,
         HomeComponent,
         DialogComponent,
         FilterPipe,
-    ],
-    bootstrap: [AppComponent], imports: [BrowserModule,
+        BrowserModule,
         AppRoutingModule,
         FormsModule,
         BrowserAnimationsModule,

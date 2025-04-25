@@ -2,13 +2,17 @@ import { Component } from '@angular/core';
 import { ConnectionService } from '@service/connection.service';
 import { AppService } from '@service/app.service';
 import { ActivatedRoute } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 declare var window: any;
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss'],
+  standalone: true,
+  imports: [CommonModule, RouterOutlet]
 })
 export class AppComponent {
 	valid: boolean = false;
