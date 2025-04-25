@@ -12,6 +12,37 @@
       background-color: rgba(0, 0, 0, 0.04);
       font-weight: 500;
     }
+
+    .category-item {
+      .parent-category {
+        font-weight: 500;
+      }
+
+      .child-category {
+        font-size: 0.95rem;
+      }
+
+      .grandchild-category {
+        font-size: 0.9rem;
+      }
+      
+      .category-name {
+        flex: 1;
+      }
+      
+      .expand-icon {
+        cursor: pointer;
+        font-size: 18px;
+        height: 18px;
+        width: 18px;
+        line-height: 18px;
+      }
+    }
+    
+    .child-categories, .grandchild-categories {
+      margin-left: 8px;
+      overflow: hidden;
+    }
   }
 
   .refine-section {

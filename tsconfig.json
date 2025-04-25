@@ -25,8 +25,8 @@
 			"@app/*": ["./src/app/*"],
 			"@service/*": ["./src/app/services/*"],
 			"@pipe/*": ["./src/app/pipes/*"],
-				"@model/*": ["./src/app/models/*"],
-				"@component/*": ["./src/app/components/*"]
+			"@model/*": ["./src/app/models/*"],
+			"@component/*": ["./src/app/components/*"]
 		},
 		"lib": [
 			"ES2022",

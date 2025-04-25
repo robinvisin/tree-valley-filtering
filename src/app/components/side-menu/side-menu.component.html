@@ -1,15 +1,69 @@
 <div class="side-menu-container">
   <h2>Categories</h2>
   <mat-nav-list>
+    <!-- Shop All category is always visible -->
     @for (category of categories; track category.id) {
-      <a mat-list-item (click)="selectCategory(category.id)" [class.selected]="selectedCategoryId === category.id">
-        {{ category.name }}
-      </a>
+      @if (category.id === 0 || !category.parent_id) {
+        <div class="category-item">
+          <a mat-list-item 
+             (click)="selectCategory(category.id)" 
+             [class.selected]="selectedCategoryId === category.id"
+             class="parent-category">
+            <span class="category-name">{{ category.name }}</span>
+            @if (hasChildren(category)) {
+              <mat-icon class="expand-icon" (click)="toggleExpand(category, $event)">
+                {{ getCategoryIcon(category) }}
+              </mat-icon>
+            }
+          </a>
+          
+          <!-- If the category has children and is expanded -->
+          @if (hasChildren(category) && category.expanded) {
+            <div class="child-categories">
+              @for (childCategory of category.children; track childCategory.id) {
+                @if (childCategory.is_visible) {
+                  <a mat-list-item 
+                     (click)="selectCategory(childCategory.id)" 
+                     [class.selected]="selectedCategoryId === childCategory.id"
+                     class="child-category"
+                     [style.padding-left.px]="20">
+                    <span class="category-name">{{ childCategory.name }}</span>
+                    @if (hasChildren(childCategory)) {
+                      <mat-icon class="expand-icon" (click)="toggleExpand(childCategory, $event)">
+                        {{ getCategoryIcon(childCategory) }}
+                      </mat-icon>
+                    }
+                  </a>
+                  
+                  <!-- Third level categories - we'll limit to 3 levels -->
+                  @if (hasChildren(childCategory) && childCategory.expanded) {
+                    <div class="grandchild-categories">
+                      @for (grandChildCategory of childCategory.children; track grandChildCategory.id) {
+                        @if (grandChildCategory.is_visible) {
+                          <a mat-list-item 
+                             (click)="selectCategory(grandChildCategory.id)" 
+                             [class.selected]="selectedCategoryId === grandChildCategory.id"
+                             class="grandchild-category"
+                             [style.padding-left.px]="40">
+                            {{ grandChildCategory.name }}
+                          </a>
+                        }
+                      }
+                    </div>
+                  }
+                }
+              }
+            </div>
+          }
+        </div>
+      }
     }
+    
     @if (categories.length === 0) {
       <div class="no-categories">Loading categories...</div>
     }
   </mat-nav-list>
+  
   <div class="refine-section">
     <h3>Refine by</h3>
     <p>No filters applied</p>

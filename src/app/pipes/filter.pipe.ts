@@ -7,9 +7,9 @@ import { Product } from '@model/product.model';
 })
 export class FilterPipe implements PipeTransform {
 
-  transform(items: Product[], searchText: string, categoryIds?: number[]): Product[] {
+  transform(items: Product[], searchText: string, categoryId?: number | null): Product[] {
     if (!items) return [];
-    if (!searchText && (!categoryIds || categoryIds.length === 0)) return items;
+    if (!searchText && (!categoryId || categoryId === 0)) return items;
 
     searchText = searchText ? searchText.toLowerCase() : '';
 
@@ -21,9 +21,9 @@ export class FilterPipe implements PipeTransform {
           val.toLowerCase().includes(searchText)
         ));
 
-      // Filter by category
-      const matchesCategory = !categoryIds || categoryIds.length === 0 || 
-        categoryIds.some(catId => item.categories.includes(catId));
+      // Filter by category (0 is "Shop All" which doesn't filter)
+      const matchesCategory = !categoryId || categoryId === 0 || 
+        item.categories.includes(categoryId);
 
       return matchesSearchText && matchesCategory;
     });

@@ -51,7 +51,7 @@ export class ProductGridComponent implements OnInit {
       );
     }
     
-    if (this.categoryId) {
+    if (this.categoryId && this.categoryId !== 0) {
       filtered = filtered.filter(product => 
         product.categories.includes(this.categoryId!)
       );
@@ -89,7 +89,7 @@ export class ProductGridComponent implements OnInit {
           val.toLowerCase().includes(this.searchText.toLowerCase())
         ));
         
-      const matchesCategory = !this.categoryId || product.categories.includes(this.categoryId);
+      const matchesCategory = !this.categoryId || this.categoryId === 0 || product.categories.includes(this.categoryId);
       
       return matchesSearch && matchesCategory;
     }).length;

@@ -3,7 +3,10 @@
   
   <mat-sidenav-container class="sidenav-container">
     <mat-sidenav mode="side" opened class="side-menu">
-      <app-side-menu (categorySelected)="onCategorySelected($event)"></app-side-menu>
+      <app-side-menu 
+        [categoryId]="selectedCategoryId"
+        (categorySelected)="onCategorySelected($event)">
+      </app-side-menu>
     </mat-sidenav>
     
     <mat-sidenav-content class="content-area">
