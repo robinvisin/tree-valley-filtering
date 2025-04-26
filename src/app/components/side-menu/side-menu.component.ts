@@ -107,9 +107,9 @@ export class SideMenuComponent implements OnInit, OnChanges {
         this.router.navigate([cleanUrl]);
       }
     } else {
-      // Fallback to our standard route pattern
-      console.log('No URL found for category ID:', categoryId, '- using fallback route');
-      this.router.navigate(['/category', categoryId]);
+      // No URL fallback - just stay on current page
+      console.log('No URL found for category ID:', categoryId, '- staying on current page');
+      // No navigation, just update the selection state
     }
   }
   

@@ -60,14 +60,6 @@ export class HomeComponent implements OnInit {
     
     // Subscribe to route parameter changes
     this.route.paramMap.subscribe(params => {
-      // First, check for categoryId parameter (for /category/:id routes)
-      const categoryId = params.get('categoryId');
-      if (categoryId) {
-        this.setSelectedCategory(parseInt(categoryId, 10));
-        this.pageIndex = 0;
-        return;
-      }
-      
       // Get the full URL from the router
       const fullUrl = this.router.url;
       console.log('Current router URL:', fullUrl);
@@ -79,12 +71,11 @@ export class HomeComponent implements OnInit {
         return;
       }
       
-      // For nested paths, extract the URL and find the category
-      // Check for URL path parameters
+      // For nested paths, check for URL path parameters
       const path1 = params.get('path1');
       
-      // If we have a path parameter but not a categoryId, it's a URL-based lookup
-      if (path1 && !categoryId) {
+      // If we have a path parameter, it's a URL-based lookup
+      if (path1) {
         console.log('Path parameter detected:', path1);
         
         // Wait for categories to load then match by URL

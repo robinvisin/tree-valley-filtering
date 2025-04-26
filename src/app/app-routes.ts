@@ -7,10 +7,6 @@ export const routes: Routes = [
     component: HomeComponent,
     data: { categoryId: 0 } // Shop All (default)
   },
-  { 
-    path: 'category/:categoryId', 
-    component: HomeComponent 
-  },
   // For category URLs - support all nesting levels
   {
     path: ':path1',
