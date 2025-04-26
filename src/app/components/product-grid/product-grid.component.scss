@@ -1,8 +1,20 @@
 .product-grid-container {
-  .product-count {
+  .product-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 16px;
-    font-size: 0.9rem;
-    color: #666;
+    
+    .product-count {
+      font-size: 0.9rem;
+      color: #666;
+    }
+  }
+  
+  ::ng-deep .mat-mdc-paginator {
+    background-color: #f8f8f8;
+    border-radius: 8px;
+    margin: 20px 0 10px;
   }
   
   .product-grid {
@@ -49,8 +61,8 @@
         .product-name {
           margin-top: 0;
           margin-bottom: 8px;
-          font-size: 1.1rem;
-          font-weight: 500;
+          font-size: 12px;
+          font-weight: 600;
           color: #333;
         }
         
@@ -58,7 +70,8 @@
           margin: 0 0 12px 0;
           font-style: italic;
           color: #666;
-          font-size: 0.9rem;
+          font-size: 12px;
+          line-height: 1;
         }
         
         .price-container {

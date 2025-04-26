@@ -28,14 +28,10 @@
           [searchType]="searchType"
           [categoryId]="selectedCategoryId"
           [sortBy]="sortBy"
-          [currentPage]="currentPage">
-        </app-product-grid>
-        
-        <app-pagination
-          [currentPage]="currentPage"
-          [totalPages]="products | filter:searchText:selectedCategoryId ? Math.ceil((products | filter:searchText:selectedCategoryId).length / 12) : 0"
+          [pageIndex]="pageIndex"
+          [pageSize]="pageSize"
           (pageChange)="onPageChange($event)">
-        </app-pagination>
+        </app-product-grid>
       }
     </mat-sidenav-content>
   </mat-sidenav-container>

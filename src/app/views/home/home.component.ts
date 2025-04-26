@@ -5,11 +5,9 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AppService } from '@service/app.service';
 import { Product } from '@model/product.model';
-import { FilterPipe } from '@pipe/filter.pipe';
 import { SideMenuComponent } from '@component/side-menu/side-menu.component';
 import { FilterBarComponent } from '@component/filter-bar/filter-bar.component';
 import { ProductGridComponent } from '@component/product-grid/product-grid.component';
-import { PaginationComponent } from '@component/pagination/pagination.component';
 
 @Component({
   selector: 'app-home',
@@ -22,9 +20,7 @@ import { PaginationComponent } from '@component/pagination/pagination.component'
     MatProgressSpinnerModule,
     SideMenuComponent,
     FilterBarComponent,
-    ProductGridComponent,
-    PaginationComponent,
-    FilterPipe
+    ProductGridComponent
   ]
 })
 export class HomeComponent implements OnInit {
@@ -37,8 +33,8 @@ export class HomeComponent implements OnInit {
   searchType = 'all'; // Default to search all fields
   selectedCategoryId: number = 0; // Default to "Shop All" (0)
   sortBy = 'Featured Items';
-  currentPage = 0;
-  Math = Math; // Make Math available to the template
+  pageIndex = 0;
+  pageSize = 12; // Default page size
   pendingUrlMatch: string | null = null;
   categoryMap: Map<number, any> = new Map();
   
@@ -68,7 +64,7 @@ export class HomeComponent implements OnInit {
       const categoryId = params.get('categoryId');
       if (categoryId) {
         this.setSelectedCategory(parseInt(categoryId, 10));
-        this.currentPage = 0;
+        this.pageIndex = 0;
         return;
       }
       
@@ -79,7 +75,7 @@ export class HomeComponent implements OnInit {
       // For the root route, use the default (Shop All)
       if (fullUrl === '/' || fullUrl === '') {
         this.selectedCategoryId = 0; // "Shop All"
-        this.currentPage = 0;
+        this.pageIndex = 0;
         return;
       }
       
@@ -100,7 +96,7 @@ export class HomeComponent implements OnInit {
           this.pendingUrlMatch = fullUrl;
         }
         
-        this.currentPage = 0;
+        this.pageIndex = 0;
       }
     });
   }
@@ -251,7 +247,7 @@ export class HomeComponent implements OnInit {
   
   onCategorySelected(categoryId: number): void {
     this.setSelectedCategory(categoryId);
-    this.currentPage = 0;
+    this.pageIndex = 0;
     
     // The navigation is now handled by the SideMenuComponent
     // which has access to the category URLs
@@ -278,16 +274,18 @@ export class HomeComponent implements OnInit {
   onSearchChange(searchFilter: any): void {
     this.searchText = searchFilter.text;
     this.searchType = searchFilter.searchType;
-    this.currentPage = 0;
+    this.pageIndex = 0;
   }
   
   onSortChange(sortOption: string): void {
     this.sortBy = sortOption;
-    this.currentPage = 0;
+    this.pageIndex = 0;
   }
   
-  onPageChange(page: number): void {
-    this.currentPage = page;
+  onPageChange(event: any): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    
     // Scroll to top when changing pages
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

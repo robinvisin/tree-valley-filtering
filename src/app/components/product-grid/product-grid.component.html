@@ -1,6 +1,8 @@
 <div class="product-grid-container">
-  <div class="product-count">
-    Showing {{ displayedProducts.length }} of {{ totalFilteredProducts }} products
+  <div class="product-controls">
+    <div class="product-count">
+      Showing {{ displayedProducts.length }} of {{ length }} products
+    </div>
   </div>
   
   <div class="product-grid">
@@ -32,4 +34,13 @@
       </div>
     }
   </div>
+  
+  <mat-paginator
+    [length]="length"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="pageSizeOptions"
+    [pageIndex]="pageIndex"
+    (page)="handlePageEvent($event)"
+    aria-label="Select page">
+  </mat-paginator>
 </div>

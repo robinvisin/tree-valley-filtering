@@ -1,8 +1,12 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatPaginatorModule, PageEvent, MatPaginator } from '@angular/material/paginator';
 import { RouterModule } from '@angular/router';
 import { Product } from '@model/product.model';
 
@@ -11,9 +15,13 @@ import { Product } from '@model/product.model';
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     MatCardModule,
     MatButtonModule,
     MatIconModule,
+    MatSelectModule,
+    MatFormFieldModule,
+    MatPaginatorModule,
     RouterModule
   ],
   templateUrl: './product-grid.component.html',
@@ -27,15 +35,20 @@ export class ProductGridComponent implements OnInit {
   @Input() sortBy = 'Featured Items';
   
   displayedProducts: Product[] = [];
-  currentPage = 0;
-  pageSize = 12;
+  @ViewChild(MatPaginator) paginator: MatPaginator;
+  
+  @Input() pageIndex = 0;
+  @Input() pageSize = 12;
+  @Output() pageChange = new EventEmitter<PageEvent>();
+
+  pageSizeOptions = [8, 12, 16, 24, 36];
+  length = 0; // Total number of items
   
   ngOnInit(): void {
     this.updateDisplayedProducts();
   }
   
   ngOnChanges(): void {
-    this.currentPage = 0;
     this.updateDisplayedProducts();
   }
   
@@ -76,11 +89,17 @@ export class ProductGridComponent implements OnInit {
       }
     }
     
+    // Set the total length for the paginator
+    this.length = filtered.length;
+    
     if (this.categoryId && this.categoryId !== 0) {
       filtered = filtered.filter(product => 
         product.categories.includes(this.categoryId!)
       );
     }
+    
+    // Update total length for the paginator after category filtering
+    this.length = filtered.length;
     
     // Apply sorting
     switch (this.sortBy) {
@@ -102,7 +121,7 @@ export class ProductGridComponent implements OnInit {
     }
     
     // Apply pagination
-    const start = this.currentPage * this.pageSize;
+    const start = this.pageIndex * this.pageSize;
     this.displayedProducts = filtered.slice(start, start + this.pageSize);
   }
   
@@ -147,8 +166,10 @@ export class ProductGridComponent implements OnInit {
     return Math.ceil(this.totalFilteredProducts / this.pageSize);
   }
   
-  onPageChange(page: number): void {
-    this.currentPage = page;
+  handlePageEvent(e: PageEvent) {
+    this.pageSize = e.pageSize;
+    this.pageIndex = e.pageIndex;
+    this.pageChange.emit(e);
     this.updateDisplayedProducts();
   }
 }
