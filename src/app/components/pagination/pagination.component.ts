@@ -65,6 +65,12 @@ export class PaginationComponent {
     this.pageChange.emit(page);
   }
   
+  onFirst(): void {
+    if (this.currentPage !== 0) {
+      this.pageChange.emit(0);
+    }
+  }
+  
   onPrevious(): void {
     if (this.currentPage > 0) {
       this.pageChange.emit(this.currentPage - 1);
@@ -74,6 +80,12 @@ export class PaginationComponent {
   onNext(): void {
     if (this.currentPage < this.totalPages - 1) {
       this.pageChange.emit(this.currentPage + 1);
+    }
+  }
+  
+  onLast(): void {
+    if (this.currentPage !== this.totalPages - 1) {
+      this.pageChange.emit(this.totalPages - 1);
     }
   }
 }

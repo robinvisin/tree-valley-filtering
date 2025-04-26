@@ -1,9 +1,16 @@
 @if (totalPages > 1) {
   <div class="pagination-container">
-    <button mat-icon-button (click)="onPrevious()" [disabled]="currentPage === 0">
+    <!-- First page button -->
+    <button mat-icon-button (click)="onFirst()" [disabled]="currentPage === 0" title="First page">
+      <mat-icon>first_page</mat-icon>
+    </button>
+    
+    <!-- Previous page button -->
+    <button mat-icon-button (click)="onPrevious()" [disabled]="currentPage === 0" title="Previous page">
       <mat-icon>navigate_before</mat-icon>
     </button>
     
+    <!-- Page numbers -->
     @for (page of pages; track page) {
       @if (page === -1) {
         <span class="ellipsis">...</span>
@@ -16,8 +23,14 @@
       }
     }
     
-    <button mat-icon-button (click)="onNext()" [disabled]="currentPage === totalPages - 1">
+    <!-- Next page button -->
+    <button mat-icon-button (click)="onNext()" [disabled]="currentPage === totalPages - 1" title="Next page">
       <mat-icon>navigate_next</mat-icon>
+    </button>
+    
+    <!-- Last page button -->
+    <button mat-icon-button (click)="onLast()" [disabled]="currentPage === totalPages - 1" title="Last page">
+      <mat-icon>last_page</mat-icon>
     </button>
   </div>
 }
