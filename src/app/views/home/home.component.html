@@ -17,6 +17,7 @@
         </div>
       } @else {
         <app-filter-bar 
+          [title]="title"
           (searchChange)="onSearchChange($event)"
           (sortChange)="onSortChange($event)">
         </app-filter-bar>
@@ -24,6 +25,7 @@
         <app-product-grid
           [products]="products"
           [searchText]="searchText"
+          [searchType]="searchType"
           [categoryId]="selectedCategoryId"
           [sortBy]="sortBy"
           [currentPage]="currentPage">

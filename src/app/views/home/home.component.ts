@@ -34,6 +34,7 @@ export class HomeComponent implements OnInit {
   categories: any[] = [];
   isLoading = true;
   searchText = '';
+  searchType = 'all'; // Default to search all fields
   selectedCategoryId: number = 0; // Default to "Shop All" (0)
   sortBy = 'Featured Items';
   currentPage = 0;
@@ -274,8 +275,9 @@ export class HomeComponent implements OnInit {
     }
   }
   
-  onSearchChange(searchText: string): void {
-    this.searchText = searchText;
+  onSearchChange(searchFilter: any): void {
+    this.searchText = searchFilter.text;
+    this.searchType = searchFilter.searchType;
     this.currentPage = 0;
   }
   

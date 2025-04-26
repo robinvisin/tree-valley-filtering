@@ -22,6 +22,7 @@ import { Product } from '@model/product.model';
 export class ProductGridComponent implements OnInit {
   @Input() products: Product[] = [];
   @Input() searchText = '';
+  @Input() searchType = 'all';
   @Input() categoryId: number | null = null;
   @Input() sortBy = 'Featured Items';
   
@@ -43,12 +44,36 @@ export class ProductGridComponent implements OnInit {
     let filtered = this.products;
     
     if (this.searchText) {
-      filtered = filtered.filter(product => 
-        product.name.toLowerCase().includes(this.searchText.toLowerCase()) || 
-        (product.fields && Object.values(product.fields).some(val => 
-          val.toLowerCase().includes(this.searchText.toLowerCase())
-        ))
-      );
+      const searchTermLower = this.searchText.toLowerCase();
+      
+      switch(this.searchType) {
+        case 'name':
+          // Search only in product name
+          filtered = filtered.filter(product => 
+            product.name.toLowerCase().includes(searchTermLower)
+          );
+          break;
+          
+        case 'latin':
+          // Search only in Latin name field
+          filtered = filtered.filter(product => 
+            product.fields && 
+            product.fields['Latin Name'] && 
+            product.fields['Latin Name'].toLowerCase().includes(searchTermLower)
+          );
+          break;
+          
+        case 'all':
+        default:
+          // Search in all fields (default behavior)
+          filtered = filtered.filter(product => 
+            product.name.toLowerCase().includes(searchTermLower) || 
+            (product.fields && Object.values(product.fields).some(val => 
+              val.toLowerCase().includes(searchTermLower)
+            ))
+          );
+          break;
+      }
     }
     
     if (this.categoryId && this.categoryId !== 0) {
@@ -83,11 +108,34 @@ export class ProductGridComponent implements OnInit {
   
   get totalFilteredProducts(): number {
     return this.products.filter(product => {
-      const matchesSearch = !this.searchText || 
-        product.name.toLowerCase().includes(this.searchText.toLowerCase()) || 
-        (product.fields && Object.values(product.fields).some(val => 
-          val.toLowerCase().includes(this.searchText.toLowerCase())
-        ));
+      let matchesSearch = true;
+      
+      if (this.searchText) {
+        const searchTermLower = this.searchText.toLowerCase();
+        
+        switch(this.searchType) {
+          case 'name':
+            // Search only in product name
+            matchesSearch = product.name.toLowerCase().includes(searchTermLower);
+            break;
+            
+          case 'latin':
+            // Search only in Latin name field
+            matchesSearch = product.fields && 
+                           product.fields['Latin Name'] && 
+                           product.fields['Latin Name'].toLowerCase().includes(searchTermLower);
+            break;
+            
+          case 'all':
+          default:
+            // Search in all fields (default behavior)
+            matchesSearch = product.name.toLowerCase().includes(searchTermLower) || 
+                           (product.fields && Object.values(product.fields).some(val => 
+                             val.toLowerCase().includes(searchTermLower)
+                           ));
+            break;
+        }
+      }
         
       const matchesCategory = !this.categoryId || this.categoryId === 0 || product.categories.includes(this.categoryId);
       

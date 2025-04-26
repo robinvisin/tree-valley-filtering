@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -6,6 +6,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+
+export interface SearchFilter {
+  text: string;
+  searchType: string;
+}
 
 @Component({
   selector: 'app-filter-bar',
@@ -23,11 +28,20 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrl: './filter-bar.component.scss'
 })
 export class FilterBarComponent {
+  @Input() title: string = 'Broadleaf Evergreens';
+  
   searchText = '';
+  searchType = 'all';
   sortOption = 'Featured Items';
 
-  @Output() searchChange = new EventEmitter<string>();
+  @Output() searchChange = new EventEmitter<SearchFilter>();
   @Output() sortChange = new EventEmitter<string>();
+
+  searchOptions = [
+    { value: 'all', display: 'Search All Fields' },
+    { value: 'name', display: 'Search by Name' },
+    { value: 'latin', display: 'Search by Latin Name' }
+  ];
 
   sortOptions = [
     'Featured Items',
@@ -38,7 +52,16 @@ export class FilterBarComponent {
   ];
 
   onSearch(): void {
-    this.searchChange.emit(this.searchText);
+    this.searchChange.emit({ 
+      text: this.searchText,
+      searchType: this.searchType
+    });
+  }
+
+  onSearchTypeChange(): void {
+    if (this.searchText) {
+      this.onSearch();
+    }
   }
 
   onSortChange(): void {
@@ -47,6 +70,9 @@ export class FilterBarComponent {
 
   clearSearch(): void {
     this.searchText = '';
-    this.searchChange.emit('');
+    this.searchChange.emit({ 
+      text: '',
+      searchType: this.searchType
+    });
   }
 }

@@ -1,25 +1,41 @@
 <div class="filter-bar-container">
-  <div class="search-container">
-    <mat-form-field appearance="outline">
-      <mat-label>Search plants</mat-label>
-      <input matInput [(ngModel)]="searchText" (keyup.enter)="onSearch()">
-      <button *ngIf="searchText" matSuffix mat-icon-button aria-label="Clear" (click)="clearSearch()">
-        <mat-icon>close</mat-icon>
-      </button>
-      <button matSuffix mat-icon-button aria-label="Search" (click)="onSearch()">
-        <mat-icon>search</mat-icon>
-      </button>
-    </mat-form-field>
+  <div class="title-container">
+    <h2 class="page-title">{{ title }}</h2>
   </div>
   
-  <div class="sort-container">
-    <label>Sort By: </label>
-    <mat-form-field appearance="outline">
-      <mat-select [(ngModel)]="sortOption" (selectionChange)="onSortChange()">
-        @for (option of sortOptions; track option) {
-          <mat-option [value]="option">{{ option }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+  <div class="filters-section">
+    <div class="search-container">
+      <div class="search-type-container">
+        <mat-form-field appearance="outline" class="search-type-field">
+          <mat-select [(ngModel)]="searchType" (selectionChange)="onSearchTypeChange()">
+            @for (option of searchOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.display }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      
+      <mat-form-field appearance="outline" class="search-input-field">
+        <mat-label>Search plants</mat-label>
+        <input matInput [(ngModel)]="searchText" (keyup.enter)="onSearch()">
+        <button *ngIf="searchText" matSuffix mat-icon-button aria-label="Clear" (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+        <button matSuffix mat-icon-button aria-label="Search" (click)="onSearch()">
+          <mat-icon>search</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+    
+    <div class="sort-container">
+      <label>Sort By: </label>
+      <mat-form-field appearance="outline">
+        <mat-select [(ngModel)]="sortOption" (selectionChange)="onSortChange()">
+          @for (option of sortOptions; track option) {
+            <mat-option [value]="option">{{ option }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
   </div>
 </div>
