@@ -7,25 +7,27 @@
   
   <div class="product-grid">
     @for (product of displayedProducts; track product.id) {
-      <mat-card class="product-card" [routerLink]="[product.custom_url?.url || '/product/' + product.id]">
-        <div class="image-container">
-          <img mat-card-image [src]="product.image" [alt]="product.name">
-        </div>
-        <mat-card-content>
-          <h3 class="product-name">{{ product.name }}</h3>
-          @if (product.fields && product.fields['Latin Name']) {
-            <p class="latin-name">
-              {{ product.fields['Latin Name'] }}
-            </p>
-          }
-          <div class="price-container">
-            <!-- <span class="price">${{ product.price.toFixed(2) }}</span> -->
-            <!-- @if (product.variants && product.variants.length > 1) {
-              <span class="variant-indicator">+{{ product.variants.length - 1 }} sizes</span>
-            } -->
+      <a [href]="product.custom_url?.url || '/product/' + product.id" class="product-link">
+        <mat-card class="product-card">
+          <div class="image-container">
+            <img mat-card-image [src]="product.image" [alt]="product.name">
           </div>
-        </mat-card-content>
-      </mat-card>
+          <mat-card-content>
+            <h3 class="product-name">{{ product.name }}</h3>
+            @if (product.fields && product.fields['Latin Name']) {
+              <p class="latin-name">
+                {{ product.fields['Latin Name'] }}
+              </p>
+            }
+            <div class="price-container">
+              <!-- <span class="price">${{ product.price.toFixed(2) }}</span> -->
+              <!-- @if (product.variants && product.variants.length > 1) {
+                <span class="variant-indicator">+{{ product.variants.length - 1 }} sizes</span>
+              } -->
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </a>
     }
     
     @if (displayedProducts.length === 0) {
