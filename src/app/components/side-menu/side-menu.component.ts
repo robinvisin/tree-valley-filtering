@@ -35,12 +35,11 @@ export class SideMenuComponent implements OnInit, OnChanges {
       const categoryId = params.get('categoryId');
       if (categoryId) {
         this.selectedCategoryId = parseInt(categoryId, 10);
-      } else {
-        // Default to "Shop All" (id: 0) when no category is specified
+      } else if (this.router.url === '/') {
+        // Only set default category on root URL
         this.selectedCategoryId = 0;
-        // Update URL to reflect default selection
-        this.router.navigate(['/']);
       }
+      // Removed automatic navigation to root URL to prevent redirect loop
     });
   }
   
@@ -77,20 +76,41 @@ export class SideMenuComponent implements OnInit, OnChanges {
     this.selectedCategoryId = categoryId;
     const category = this.categoryMap.get(categoryId);
     
+    // First emit the event so parent components can update right away
+    this.categorySelected.emit(categoryId);
+    
+    // Now handle navigation
     if (categoryId === 0) {
       // "Shop All" - navigate to home
       this.router.navigate(['/']);
     } else if (category && category.url) {
+      // Log for debugging
+      console.log('Navigating to category URL:', category.url, 'for category:', category.name);
+      
       // Use the category's URL if available
       // Remove the leading slash if present for Angular router
-      const cleanUrl = category.url.startsWith('/') ? category.url.substring(1) : category.url;
-      this.router.navigate([cleanUrl]);
+      // Also remove trailing slash for consistency
+      let cleanUrl = category.url;
+      if (cleanUrl.startsWith('/')) {
+        cleanUrl = cleanUrl.substring(1);
+      }
+      if (cleanUrl.endsWith('/')) {
+        cleanUrl = cleanUrl.slice(0, -1);
+      }
+      
+      console.log('Clean URL for router:', cleanUrl);
+      
+      // For empty URLs, navigate to root
+      if (!cleanUrl) {
+        this.router.navigate(['/']);
+      } else {
+        this.router.navigate([cleanUrl]);
+      }
     } else {
       // Fallback to our standard route pattern
+      console.log('No URL found for category ID:', categoryId, '- using fallback route');
       this.router.navigate(['/category', categoryId]);
     }
-    
-    this.categorySelected.emit(categoryId);
   }
   
   toggleExpand(category: Category, event: Event): void {
@@ -102,10 +122,6 @@ export class SideMenuComponent implements OnInit, OnChanges {
     return category.children && category.children.length > 0;
   }
   
-  getCategoryIcon(category: Category): string {
-    if (!this.hasChildren(category)) {
-      return '';
-    }
-    return category.expanded ? 'expand_more' : 'chevron_right';
-  }
+  // We no longer need this method as we're using text symbols directly in the template
+  // The template now uses {{ category.expanded ? '−' : '+' }}
 }

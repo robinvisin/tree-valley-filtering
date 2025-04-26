@@ -1,63 +1,157 @@
-.side-menu-container {
+:host ::ng-deep .side-menu-container {
   padding: 16px;
   
   h2 {
-    font-size: 1.5rem;
-    margin-bottom: 16px;
-    font-weight: 500;
+    font-size: 1.5rem !important;
+    margin-bottom: 16px !important;
+    font-weight: 500 !important;
+    color: #333 !important;
   }
 
-  mat-nav-list {
-    a.selected {
-      background-color: rgba(0, 0, 0, 0.04);
-      font-weight: 500;
+  mat-nav-list.mat-nav-list {
+    padding: 0 !important;
+    
+    a.mat-mdc-list-item {
+      height: auto !important;
+      padding: 5px 0 !important;
+      font-weight: normal !important;
+      color: #5f5f5f !important;
+      line-height: 1.4 !important;
+      text-decoration: none !important;
+      border-radius: 0 !important;
+      cursor: pointer !important;
+      display: flex !important;
+      align-items: center !important;
+      margin: 1px 0 !important;
+      background-color: transparent !important;
+      
+      &:hover {
+        background: transparent !important;
+        color: #000 !important;
+        
+        .category-name {
+          color: #000 !important;
+        }
+      }
+      
+      &.selected {
+        background: transparent !important;
+        font-weight: 700 !important;
+        color: #000 !important;
+        
+        .category-name {
+          font-weight: 700 !important;
+          color: #000 !important;
+        }
+      }
+      
+      .mdc-list-item__content {
+        padding: 0 !important;
+      }
+      
+      .mat-mdc-list-item-unscoped-content {
+        padding: 0 !important;
+        display: flex !important;
+        width: 100% !important;
+        height: 20px;
+      }
     }
 
     .category-item {
-      .parent-category {
-        font-weight: 500;
+      margin-bottom: 2px !important;
+      
+      a.parent-category {
+        font-size: 1rem !important;
+        color: #5f5f5f !important;
+        
+        .category-name {
+          color: #5f5f5f !important;
+          font-size: 1rem !important;
+          position: relative;
+          top: 0;
+          left: 0;
+        }
+        
+        &.selected .category-name {
+          color: #000 !important;
+          font-weight: 700 !important;
+        }
       }
 
-      .child-category {
-        font-size: 0.95rem;
+      a.child-category {
+        font-size: 0.95rem !important;
+        
+        .category-name {
+          color: #5f5f5f !important;
+          font-size: 0.95rem !important;
+          position: relative;
+          top: 0;
+          left: 0;
+        }
+        
+        &.selected .category-name {
+          color: #000 !important;
+          font-weight: 700 !important;
+        }
       }
 
-      .grandchild-category {
-        font-size: 0.9rem;
+      a.grandchild-category {
+        font-size: 0.9rem !important;
+        
+        .category-name {
+          color: #5f5f5f !important;
+          font-size: 0.9rem !important;
+        }
+        
+        &.selected .category-name {
+          color: #000 !important;
+          font-weight: 700 !important;
+        }
       }
       
       .category-name {
-        flex: 1;
+        flex: 1 !important;
+        color: #5f5f5f !important;
+        font-family: sans-serif !important;
       }
       
       .expand-icon {
-        cursor: pointer;
-        font-size: 18px;
-        height: 18px;
-        width: 18px;
-        line-height: 18px;
+        cursor: pointer !important;
+        font-size: 14px !important;
+        min-width: 14px !important;
+        height: 14px !important;
+        line-height: 14px !important;
+        color: #888 !important;
+        font-weight: normal !important;
+        display: inline-block !important;
+        text-align: center !important;
+        margin-left: 5px !important;
+        user-select: none !important;
       }
     }
     
     .child-categories, .grandchild-categories {
-      margin-left: 8px;
-      overflow: hidden;
+      margin-left: 15px !important;
+      overflow: hidden !important;
     }
   }
 
   .refine-section {
-    margin-top: 24px;
+    margin-top: 32px !important;
+    border-top: 1px solid #eaeaea !important;
+    padding-top: 24px !important;
     
     h3 {
-      font-size: 1.2rem;
-      margin-bottom: 12px;
-      font-weight: 500;
+      font-size: 1.1rem !important;
+      margin-bottom: 12px !important;
+      font-weight: 500 !important;
+      color: #333 !important;
     }
   }
 
   .no-categories {
-    padding: 16px;
-    color: #666;
-    font-style: italic;
+    padding: 16px !important;
+    color: #666 !important;
+    font-style: italic !important;
   }
 }
