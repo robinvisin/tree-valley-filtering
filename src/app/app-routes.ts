@@ -7,6 +7,12 @@ export const routes: Routes = [
     component: HomeComponent,
     data: { categoryId: 0 } // Shop All (default)
   },
+  // Special route for search.php format with query parameters
+  {
+    path: 'search.php',
+    component: HomeComponent,
+    data: { isSearchRoute: true }
+  },
   // For category URLs - support all nesting levels
   {
     path: ':path1',

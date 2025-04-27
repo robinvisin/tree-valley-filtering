@@ -2,11 +2,13 @@
   <!-- <h1 class="page-title">{{ title }}</h1> -->
   
   <mat-sidenav-container class="sidenav-container">
-    <mat-sidenav mode="side" opened class="side-menu">
-      <app-side-menu 
-        [categoryId]="selectedCategoryId"
-        (categorySelected)="onCategorySelected($event)">
-      </app-side-menu>
+    <mat-sidenav #sidenav mode="side" opened class="side-menu" disableClose fixedInViewport="false" [fixedBottomGap]="0" [fixedTopGap]="0">
+      <div class="sidenav-content">
+        <app-side-menu 
+          [categoryId]="selectedCategoryId"
+          (categorySelected)="onCategorySelected($event)">
+        </app-side-menu>
+      </div>
     </mat-sidenav>
     
     <mat-sidenav-content class="content-area">
@@ -16,22 +18,25 @@
           <p>Loading products...</p>
         </div>
       } @else {
-        <app-filter-bar 
-          [title]="title"
-          (searchChange)="onSearchChange($event)"
-          (sortChange)="onSortChange($event)">
-        </app-filter-bar>
-        
-        <app-product-grid
-          [products]="products"
-          [searchText]="searchText"
-          [searchType]="searchType"
-          [categoryId]="selectedCategoryId"
-          [sortBy]="sortBy"
-          [pageIndex]="pageIndex"
-          [pageSize]="pageSize"
-          (pageChange)="onPageChange($event)">
-        </app-product-grid>
+        <div class="main-content">
+          <app-filter-bar 
+            [title]="title"
+            [initialSearchText]="initialSearchText"
+            (searchChange)="onSearchChange($event)"
+            (sortChange)="onSortChange($event)">
+          </app-filter-bar>
+          
+          <app-product-grid
+            [products]="products"
+            [searchText]="searchText"
+            [searchType]="searchType"
+            [categoryId]="selectedCategoryId"
+            [sortBy]="sortBy"
+            [pageIndex]="pageIndex"
+            [pageSize]="pageSize"
+            (pageChange)="onPageChange($event)">
+          </app-product-grid>
+        </div>
       }
     </mat-sidenav-content>
   </mat-sidenav-container>

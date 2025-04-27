@@ -29,6 +29,13 @@ export interface SearchFilter {
 })
 export class FilterBarComponent {
   @Input() title: string = 'Broadleaf Evergreens';
+  @Input() set initialSearchText(value: string) {
+    if (value && value.trim()) {
+      this.searchText = value;
+      // Emit search change when initial value is set
+      setTimeout(() => this.onSearch(), 0);
+    }
+  }
   
   searchText = '';
   searchType = 'all';
@@ -39,7 +46,7 @@ export class FilterBarComponent {
 
   searchOptions = [
     { value: 'all', display: 'Search All Fields' },
-    { value: 'name', display: 'Search by Name' },
+    { value: 'name', display: 'Search by Botanical Name' },
     { value: 'latin', display: 'Search by Latin Name' }
   ];
 

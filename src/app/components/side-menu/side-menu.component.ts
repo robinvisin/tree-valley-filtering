@@ -83,32 +83,45 @@ export class SideMenuComponent implements OnInit, OnChanges {
     if (categoryId === 0) {
       // "Shop All" - navigate to home
       this.router.navigate(['/']);
-    } else if (category && category.url) {
-      // Log for debugging
-      console.log('Navigating to category URL:', category.url, 'for category:', category.name);
+    } else if (category) {
+      // Use the category's URL if available, or create a URL from the category name
+      let targetUrl: string;
       
-      // Use the category's URL if available
-      // Remove the leading slash if present for Angular router
-      // Also remove trailing slash for consistency
-      let cleanUrl = category.url;
-      if (cleanUrl.startsWith('/')) {
-        cleanUrl = cleanUrl.substring(1);
+      if (category.url) {
+        // Log for debugging
+        console.log('Navigating to category URL:', category.url, 'for category:', category.name);
+        
+        // Use the category's URL if available
+        // Remove the leading slash if present for Angular router
+        // Also remove trailing slash for consistency
+        let cleanUrl = category.url;
+        if (cleanUrl.startsWith('/')) {
+          cleanUrl = cleanUrl.substring(1);
+        }
+        if (cleanUrl.endsWith('/')) {
+          cleanUrl = cleanUrl.slice(0, -1);
+        }
+        
+        targetUrl = cleanUrl;
+      } else {
+        // Create a URL slug from the category name
+        targetUrl = category.name.toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '');
+        
+        console.log('Created URL slug from category name:', targetUrl);
       }
-      if (cleanUrl.endsWith('/')) {
-        cleanUrl = cleanUrl.slice(0, -1);
-      }
-      
-      console.log('Clean URL for router:', cleanUrl);
       
       // For empty URLs, navigate to root
-      if (!cleanUrl) {
+      if (!targetUrl) {
         this.router.navigate(['/']);
       } else {
-        this.router.navigate([cleanUrl]);
+        console.log('Navigating to:', targetUrl);
+        this.router.navigate([targetUrl]);
       }
     } else {
-      // No URL fallback - just stay on current page
-      console.log('No URL found for category ID:', categoryId, '- staying on current page');
+      // Category not found - stay on current page
+      console.log('Category not found for ID:', categoryId, '- staying on current page');
       // No navigation, just update the selection state
     }
   }

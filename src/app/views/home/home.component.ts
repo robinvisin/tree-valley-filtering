@@ -24,12 +24,13 @@ import { ProductGridComponent } from '@component/product-grid/product-grid.compo
   ]
 })
 export class HomeComponent implements OnInit {
-  defaultTitle = 'Broadleaf Evergreens';
+  defaultTitle = 'Shop All';
   title = this.defaultTitle;
   products: Product[] = [];
   categories: any[] = [];
   isLoading = true;
   searchText = '';
+  initialSearchText = ''; // Initial search text from URL query parameters
   searchType = 'all'; // Default to search all fields
   selectedCategoryId: number = 0; // Default to "Shop All" (0)
   sortBy = 'Featured Items';
@@ -51,10 +52,40 @@ export class HomeComponent implements OnInit {
     // Also load categories to have them available for URL matching
     this.loadCategories();
     
-    // Check for route data (for default route)
+    // Check for route data (for default route or search route)
     this.route.data.subscribe(data => {
       if (data['categoryId'] !== undefined) {
         this.setSelectedCategory(data['categoryId']);
+      }
+      
+      // Handle search.php route
+      if (data['isSearchRoute']) {
+        // Set category to Shop All for search route
+        this.setSelectedCategory(0);
+        
+        // Check for query parameters
+        this.route.queryParamMap.subscribe(queryParams => {
+          const searchQuery = queryParams.get('search_query');
+          if (searchQuery) {
+            console.log('Search query parameter detected:', searchQuery);
+            this.initialSearchText = searchQuery;
+            // Set the title to "Search" when there's a search query
+            this.title = "Search";
+            // We don't need to set searchText here as it will be set by the filter-bar component
+            // when it receives initialSearchText and emits the search event
+          }
+        });
+      }
+    });
+    
+    // Subscribe to query params for any route
+    this.route.queryParamMap.subscribe(queryParams => {
+      const searchQuery = queryParams.get('search_query');
+      if (searchQuery) {
+        console.log('Search query parameter detected:', searchQuery);
+        this.initialSearchText = searchQuery;
+        // Set the title to "Search" when there's a search query
+        this.title = "Search";
       }
     });
     
@@ -63,6 +94,11 @@ export class HomeComponent implements OnInit {
       // Get the full URL from the router
       const fullUrl = this.router.url;
       console.log('Current router URL:', fullUrl);
+      
+      // Skip URL processing if it's a search.php route (already handled above)
+      if (fullUrl.includes('search.php')) {
+        return;
+      }
       
       // For the root route, use the default (Shop All)
       if (fullUrl === '/' || fullUrl === '') {
@@ -248,16 +284,29 @@ export class HomeComponent implements OnInit {
   private setSelectedCategory(categoryId: number): void {
     this.selectedCategoryId = categoryId;
     
-    // Update the page title based on the selected category
-    if (categoryId === 0) {
-      // Shop All
-      this.title = this.defaultTitle;
-    } else {
+    // Check if we're in search mode (URL has search_query)
+    const hasSearchQuery = this.route.snapshot.queryParamMap.has('search_query');
+    
+    // Only update the title if we're not in search mode, or if we're changing categories while in search mode
+    if (!hasSearchQuery) {
+      // Update the page title based on the selected category
+      if (categoryId === 0) {
+        // Shop All
+        this.title = "Shop All";
+      } else {
+        const category = this.categoryMap.get(categoryId);
+        if (category) {
+          this.title = category.name;
+        } else {
+          this.title = "Shop All";
+        }
+      }
+    } else if (categoryId !== 0) {
+      // If we have a search query but also selected a specific category,
+      // update the title to the category name
       const category = this.categoryMap.get(categoryId);
       if (category) {
         this.title = category.name;
-      } else {
-        this.title = this.defaultTitle;
       }
     }
   }
@@ -266,6 +315,20 @@ export class HomeComponent implements OnInit {
     this.searchText = searchFilter.text;
     this.searchType = searchFilter.searchType;
     this.pageIndex = 0;
+    
+    // Update title when search is performed
+    if (searchFilter.text && searchFilter.text.trim() !== '') {
+      this.title = 'Search';
+    } else if (this.selectedCategoryId === 0) {
+      this.title = this.defaultTitle;
+    } else {
+      const category = this.categoryMap.get(this.selectedCategoryId);
+      if (category) {
+        this.title = category.name;
+      } else {
+        this.title = this.defaultTitle;
+      }
+    }
   }
   
   onSortChange(sortOption: string): void {
