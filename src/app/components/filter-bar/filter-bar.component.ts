@@ -46,16 +46,16 @@ export class FilterBarComponent {
 
   searchOptions = [
     { value: 'all', display: 'Search All Fields' },
-    { value: 'name', display: 'Search by Botanical Name' },
-    { value: 'latin', display: 'Search by Latin Name' }
+    { value: 'name', display: 'Search by Common Name' },
+    { value: 'latin', display: 'Search by Botanical Name' }
   ];
 
   sortOptions = [
     'Featured Items',
     'Alphabetical: A-Z',
     'Alphabetical: Z-A',
-    'Price: Low to High',
-    'Price: High to Low'
+    // 'Price: Low to High',
+    // 'Price: High to Low'
   ];
 
   onSearch(): void {
