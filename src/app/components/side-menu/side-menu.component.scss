@@ -100,3 +100,12 @@
     font-style: italic;
   }
 }
+
+::ng-deep {
+  .mdc-list-item__content {
+    overflow: visible !important;
+    .mdc-list-item__primary-text {
+      overflow: visible;
+    }
+  }
+}

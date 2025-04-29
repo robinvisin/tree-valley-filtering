@@ -46,6 +46,11 @@ export class SideMenuComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['categoryId'] && changes['categoryId'].currentValue !== undefined) {
       this.selectedCategoryId = changes['categoryId'].currentValue;
+      
+      // Expand parent categories when a subcategory is selected
+      if (this.selectedCategoryId && this.categoryMap.size > 0) {
+        this.expandParentCategories(this.selectedCategoryId);
+      }
     }
   }
 
@@ -54,16 +59,17 @@ export class SideMenuComponent implements OnInit, OnChanges {
       next: (data) => {
         this.categories = data;
         
-        // Build category map for quick lookup
+        // Build category map for quick lookup (including all children)
         this.categoryMap.clear();
-        this.categories.forEach(cat => {
-          this.categoryMap.set(cat.id, cat);
-        });
+        this.buildCategoryMap(this.categories);
         
         // If selectedCategoryId is null, default to "Shop All"
         if (this.selectedCategoryId === null) {
           this.selectedCategoryId = 0; // Shop All id
           this.categorySelected.emit(0);
+        } else if (this.selectedCategoryId !== 0) {
+          // If a category is already selected (e.g., from URL), expand its parent categories
+          this.expandParentCategories(this.selectedCategoryId);
         }
       },
       error: (error) => {
@@ -71,59 +77,76 @@ export class SideMenuComponent implements OnInit, OnChanges {
       }
     });
   }
+  
+  // Recursively add all categories and their children to the map
+  private buildCategoryMap(categories: Category[]): void {
+    if (!categories || categories.length === 0) return;
+    
+    for (const category of categories) {
+      // Add this category to the map
+      this.categoryMap.set(category.id, category);
+      
+      // Recursively process children
+      if (category.children && category.children.length > 0) {
+        this.buildCategoryMap(category.children);
+      }
+    }
+  }
 
   selectCategory(categoryId: number): void {
     this.selectedCategoryId = categoryId;
     const category = this.categoryMap.get(categoryId);
+    console.log("select category", category, this.categoryMap);
     
-    // First emit the event so parent components can update right away
+    // Expand parent categories when a subcategory is selected
+    this.expandParentCategories(categoryId);
+    
+    // Emit the event so parent components can update right away
     this.categorySelected.emit(categoryId);
     
-    // Now handle navigation
+    // Handle navigation manually instead of using routerLink
     if (categoryId === 0) {
       // "Shop All" - navigate to home
       this.router.navigate(['/']);
+    } else if (category && category.url) {
+      // Use the category's URL if available
+      let cleanUrl = category.url;
+      if (cleanUrl.startsWith('/')) {
+        cleanUrl = cleanUrl.substring(1);
+      }
+      if (cleanUrl.endsWith('/')) {
+        cleanUrl = cleanUrl.slice(0, -1);
+      }
+      
+      this.router.navigate([cleanUrl]);
     } else if (category) {
-      // Use the category's URL if available, or create a URL from the category name
-      let targetUrl: string;
+      // Create a URL slug from the category name
+      const targetUrl = category.name.toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
       
-      if (category.url) {
-        // Log for debugging
-        console.log('Navigating to category URL:', category.url, 'for category:', category.name);
-        
-        // Use the category's URL if available
-        // Remove the leading slash if present for Angular router
-        // Also remove trailing slash for consistency
-        let cleanUrl = category.url;
-        if (cleanUrl.startsWith('/')) {
-          cleanUrl = cleanUrl.substring(1);
-        }
-        if (cleanUrl.endsWith('/')) {
-          cleanUrl = cleanUrl.slice(0, -1);
-        }
-        
-        targetUrl = cleanUrl;
-      } else {
-        // Create a URL slug from the category name
-        targetUrl = category.name.toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/(^-|-$)/g, '');
-        
-        console.log('Created URL slug from category name:', targetUrl);
-      }
-      
-      // For empty URLs, navigate to root
-      if (!targetUrl) {
-        this.router.navigate(['/']);
-      } else {
-        console.log('Navigating to:', targetUrl);
-        this.router.navigate([targetUrl]);
-      }
-    } else {
-      // Category not found - stay on current page
-      console.log('Category not found for ID:', categoryId, '- staying on current page');
-      // No navigation, just update the selection state
+      this.router.navigate([targetUrl]);
     }
+  }
+  
+  // Helper method to get routerLink for category
+  getCategoryRouterLink(category: Category): string[] {
+    if (!category || category.id === 0) {
+      return ['/'];
+    }
+    
+    if (category.url) {
+      let cleanUrl = category.url;
+      if (cleanUrl.startsWith('/')) {
+        cleanUrl = cleanUrl.substring(1);
+      }
+      if (cleanUrl.endsWith('/')) {
+        cleanUrl = cleanUrl.slice(0, -1);
+      }
+      return [cleanUrl];
+    }
+    
+    return [''];
   }
   
   toggleExpand(category: Category, event: Event): void {
@@ -137,4 +160,38 @@ export class SideMenuComponent implements OnInit, OnChanges {
   
   // We no longer need this method as we're using text symbols directly in the template
   // The template now uses {{ category.expanded ? '−' : '+' }}
+  
+  // Find and expand all parent categories of a given category
+  private expandParentCategories(categoryId: number): void {
+    if (!categoryId || categoryId === 0 || !this.categories || this.categories.length === 0) {
+      return;
+    }
+    
+    // Find the category in the tree and expand its parent categories
+    const findAndExpand = (categories: Category[], targetId: number, parentPath: Category[] = []): boolean => {
+      for (const category of categories) {
+        // Check if this is the target category
+        if (category.id === targetId) {
+          // Expand all categories in the parent path
+          parentPath.forEach(parent => {
+            parent.expanded = true;
+          });
+          return true;
+        }
+        
+        // Check children if they exist
+        if (category.children && category.children.length > 0) {
+          // Create a new parent path that includes this category
+          const newPath = [...parentPath, category];
+          if (findAndExpand(category.children, targetId, newPath)) {
+            return true;
+          }
+        }
+      }
+      
+      return false;
+    };
+    
+    findAndExpand(this.categories, categoryId);
+  }
 }

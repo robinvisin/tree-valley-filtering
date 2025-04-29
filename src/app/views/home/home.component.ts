@@ -26,6 +26,7 @@ import { ProductGridComponent } from '@component/product-grid/product-grid.compo
 export class HomeComponent implements OnInit {
   defaultTitle = 'Shop All';
   title = this.defaultTitle;
+  description = '';
   products: Product[] = [];
   categories: any[] = [];
   isLoading = true;
@@ -33,7 +34,7 @@ export class HomeComponent implements OnInit {
   initialSearchText = ''; // Initial search text from URL query parameters
   searchType = 'all'; // Default to search all fields
   selectedCategoryId: number = 0; // Default to "Shop All" (0)
-  sortBy = 'Featured Items';
+  sortBy = 'Alphabetical: A-Z';
   pageIndex = 0;
   pageSize = 12; // Default page size
   pendingUrlMatch: string | null = null;
@@ -293,12 +294,16 @@ export class HomeComponent implements OnInit {
       if (categoryId === 0) {
         // Shop All
         this.title = "Shop All";
+        this.description = '';
       } else {
         const category = this.categoryMap.get(categoryId);
         if (category) {
           this.title = category.name;
+          // Set the description if it exists in the category data
+          this.description = category.description || '';
         } else {
           this.title = "Shop All";
+          this.description = '';
         }
       }
     } else if (categoryId !== 0) {
@@ -307,6 +312,8 @@ export class HomeComponent implements OnInit {
       const category = this.categoryMap.get(categoryId);
       if (category) {
         this.title = category.name;
+        // Set the description if it exists in the category data
+        this.description = category.description || '';
       }
     }
   }
@@ -319,14 +326,18 @@ export class HomeComponent implements OnInit {
     // Update title when search is performed
     if (searchFilter.text && searchFilter.text.trim() !== '') {
       this.title = 'Search';
+      this.description = '';
     } else if (this.selectedCategoryId === 0) {
       this.title = this.defaultTitle;
+      this.description = '';
     } else {
       const category = this.categoryMap.get(this.selectedCategoryId);
       if (category) {
         this.title = category.name;
+        this.description = category.description || '';
       } else {
         this.title = this.defaultTitle;
+        this.description = '';
       }
     }
   }

@@ -8,4 +8,5 @@ export interface Category {
   children?: Category[];
   url?: string;
   expanded?: boolean;
+  description?: string;
 }

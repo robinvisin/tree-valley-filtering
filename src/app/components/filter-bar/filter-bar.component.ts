@@ -29,6 +29,7 @@ export interface SearchFilter {
 })
 export class FilterBarComponent {
   @Input() title: string = 'Broadleaf Evergreens';
+  @Input() description: string = '';
   @Input() set initialSearchText(value: string) {
     if (value && value.trim()) {
       this.searchText = value;
@@ -39,7 +40,7 @@ export class FilterBarComponent {
   
   searchText = '';
   searchType = 'all';
-  sortOption = 'Featured Items';
+  sortOption = 'Alphabetical: A-Z';
 
   @Output() searchChange = new EventEmitter<SearchFilter>();
   @Output() sortChange = new EventEmitter<string>();
@@ -51,9 +52,9 @@ export class FilterBarComponent {
   ];
 
   sortOptions = [
-    'Featured Items',
     'Alphabetical: A-Z',
     'Alphabetical: Z-A',
+    'Featured Items'
     // 'Price: Low to High',
     // 'Price: High to Low'
   ];

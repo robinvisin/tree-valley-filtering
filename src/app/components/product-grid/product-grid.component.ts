@@ -32,7 +32,7 @@ export class ProductGridComponent implements OnInit {
   @Input() searchText = '';
   @Input() searchType = 'all';
   @Input() categoryId: number | null = null;
-  @Input() sortBy = 'Featured Items';
+  @Input() sortBy = 'Alphabetical: A-Z';
   
   displayedProducts: Product[] = [];
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -104,10 +104,18 @@ export class ProductGridComponent implements OnInit {
     // Apply sorting
     switch (this.sortBy) {
       case 'Alphabetical: A-Z':
-        filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+        filtered = [...filtered].sort((a, b) => {
+          const latinNameA = a.fields?.['Latin Name'] || '';
+          const latinNameB = b.fields?.['Latin Name'] || '';
+          return latinNameA.localeCompare(latinNameB);
+        });
         break;
       case 'Alphabetical: Z-A':
-        filtered = [...filtered].sort((a, b) => b.name.localeCompare(a.name));
+        filtered = [...filtered].sort((a, b) => {
+          const latinNameA = a.fields?.['Latin Name'] || '';
+          const latinNameB = b.fields?.['Latin Name'] || '';
+          return latinNameB.localeCompare(latinNameA);
+        });
         break;
       case 'Price: Low to High':
         filtered = [...filtered].sort((a, b) => a.price - b.price);
@@ -115,8 +123,16 @@ export class ProductGridComponent implements OnInit {
       case 'Price: High to Low':
         filtered = [...filtered].sort((a, b) => b.price - a.price);
         break;
-      default: // 'Featured Items'
+      case 'Featured Items':
         // No sorting needed
+        break;
+      default:
+        // Default to A-Z
+        filtered = [...filtered].sort((a, b) => {
+          const latinNameA = a.fields?.['Latin Name'] || '';
+          const latinNameB = b.fields?.['Latin Name'] || '';
+          return latinNameA.localeCompare(latinNameB);
+        });
         break;
     }
     

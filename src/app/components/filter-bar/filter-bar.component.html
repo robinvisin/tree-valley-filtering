@@ -1,6 +1,7 @@
 <div class="filter-bar-container">
   <div class="title-container">
     <h2 class="page-title">{{ title }}</h2>
+    <div *ngIf="description" class="category-description" [innerHTML]="description"></div>
   </div>
   
   <div class="filters-section">
