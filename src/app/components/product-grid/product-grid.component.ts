@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatPaginatorModule, PageEvent, MatPaginator } from '@angular/material/paginator';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { RouterModule } from '@angular/router';
 import { Product } from '@model/product.model';
 
@@ -35,11 +35,10 @@ export class ProductGridComponent implements OnInit {
   @Input() sortBy = 'Alphabetical: A-Z';
   
   displayedProducts: Product[] = [];
-  @ViewChild(MatPaginator) paginator: MatPaginator;
   
   @Input() pageIndex = 0;
   @Input() pageSize = 12;
-  @Output() pageChange = new EventEmitter<PageEvent>();
+  @Output() pageChange = new EventEmitter<any>();
 
   pageSizeOptions = [8, 12, 16, 24, 36];
   length = 0; // Total number of items

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, NavigationExtras } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AppService } from '@service/app.service';
@@ -8,6 +8,7 @@ import { Product } from '@model/product.model';
 import { SideMenuComponent } from '@component/side-menu/side-menu.component';
 import { FilterBarComponent } from '@component/filter-bar/filter-bar.component';
 import { ProductGridComponent } from '@component/product-grid/product-grid.component';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-home',
@@ -43,7 +44,8 @@ export class HomeComponent implements OnInit {
   constructor(
     private appService: AppService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) {}
   
   ngOnInit(): void {
@@ -64,7 +66,7 @@ export class HomeComponent implements OnInit {
         // Set category to Shop All for search route
         this.setSelectedCategory(0);
         
-        // Check for query parameters
+        // Check for query parameters (legacy search_query)
         this.route.queryParamMap.subscribe(queryParams => {
           const searchQuery = queryParams.get('search_query');
           if (searchQuery) {
@@ -79,18 +81,57 @@ export class HomeComponent implements OnInit {
       }
     });
     
-    // Subscribe to query params for any route
+    // Subscribe to query params for any route and read state from URL
     this.route.queryParamMap.subscribe(queryParams => {
-      const searchQuery = queryParams.get('search_query');
+      // Handle search query (from either search_query or q parameter)
+      const searchQuery = queryParams.get('search_query') || queryParams.get('q');
       if (searchQuery) {
         console.log('Search query parameter detected:', searchQuery);
         this.initialSearchText = searchQuery;
+        this.searchText = searchQuery;
         // Set the title to "Search" when there's a search query
         this.title = "Search";
       }
+      
+      // Handle search type parameter
+      const searchType = queryParams.get('type');
+      if (searchType && ['all', 'name', 'latin'].includes(searchType)) {
+        this.searchType = searchType;
+      }
+      
+      // Handle sort parameter
+      const sortBy = queryParams.get('sort');
+      if (sortBy) {
+        const validSortOptions = [
+          'Alphabetical: A-Z',
+          'Alphabetical: Z-A',
+          'Featured Items'
+        ];
+        
+        if (validSortOptions.includes(sortBy)) {
+          this.sortBy = sortBy;
+        }
+      }
+      
+      // Handle page parameter (page index)
+      const page = queryParams.get('page');
+      if (page && !isNaN(Number(page)) && Number(page) > 0) {
+        // URL uses 1-based page numbers, but we need 0-based internally
+        this.pageIndex = Number(page) - 1;
+      }
+      
+      // Handle page size parameter
+      const pageSize = queryParams.get('size');
+      if (pageSize && !isNaN(Number(pageSize))) {
+        const validPageSizes = [8, 12, 16, 24, 36];
+        const size = Number(pageSize);
+        if (validPageSizes.includes(size)) {
+          this.pageSize = size;
+        }
+      }
     });
     
-    // Subscribe to route parameter changes
+    // Subscribe to route parameter changes for category detection
     this.route.paramMap.subscribe(params => {
       // Get the full URL from the router
       const fullUrl = this.router.url;
@@ -102,9 +143,8 @@ export class HomeComponent implements OnInit {
       }
       
       // For the root route, use the default (Shop All)
-      if (fullUrl === '/' || fullUrl === '') {
+      if ((fullUrl === '/' || fullUrl === '') || fullUrl.startsWith('/?')) {
         this.selectedCategoryId = 0; // "Shop All"
-        this.pageIndex = 0;
         return;
       }
       
@@ -123,8 +163,6 @@ export class HomeComponent implements OnInit {
           console.log('Storing URL for later matching when categories load:', fullUrl);
           this.pendingUrlMatch = fullUrl;
         }
-        
-        this.pageIndex = 0;
       }
     });
   }
@@ -277,9 +315,14 @@ export class HomeComponent implements OnInit {
     this.setSelectedCategory(categoryId);
     this.pageIndex = 0;
     
-    // The navigation is now handled by the SideMenuComponent
-    // which has access to the category URLs
-    // The URL update is done there, no need to duplicate it here
+    // Reset search and sorting when changing categories
+    this.searchText = '';
+    this.searchType = 'all';
+    this.sortBy = 'Alphabetical: A-Z';
+    
+    // The base URL navigation is handled by the SideMenuComponent
+    // which has access to the category URLs, but we need to clear any query params
+    // This happens implicitly when the navigation occurs
   }
   
   private setSelectedCategory(categoryId: number): void {
@@ -340,18 +383,91 @@ export class HomeComponent implements OnInit {
         this.description = '';
       }
     }
+    
+    // Update URL with new state
+    this.updateUrlWithState();
   }
   
   onSortChange(sortOption: string): void {
     this.sortBy = sortOption;
     this.pageIndex = 0;
+    
+    // Update URL with new state
+    this.updateUrlWithState();
   }
   
   onPageChange(event: any): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
     
+    // Update URL with new state
+    this.updateUrlWithState();
+    
     // Scroll to top when changing pages
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  
+  /**
+   * Updates the URL with the current state without reloading the page
+   */
+  private updateUrlWithState(): void {
+    // Build query parameters
+    const queryParams: any = {};
+    
+    // Only add page param if not the first page
+    if (this.pageIndex > 0) {
+      // Use 1-based indexing for URLs
+      queryParams.page = this.pageIndex + 1;
+    }
+    
+    // Only add page size if not the default
+    if (this.pageSize !== 12) {
+      queryParams.size = this.pageSize;
+    }
+    
+    // Add search parameters if there is a search query
+    if (this.searchText && this.searchText.trim() !== '') {
+      queryParams.q = this.searchText;
+      
+      // Only add search type if not the default
+      if (this.searchType !== 'all') {
+        queryParams.type = this.searchType;
+      }
+    }
+    
+    // Add sort parameter if not the default
+    if (this.sortBy !== 'Alphabetical: A-Z') {
+      queryParams.sort = this.sortBy;
+    }
+    
+    // Update URL without reloading page
+    const navigationExtras: NavigationExtras = {
+      queryParams: queryParams,
+      replaceUrl: false // Use true to replace current URL in history instead of adding a new entry
+    };
+    
+    // Use location.go() to update the URL without triggering navigation
+    // First, get the base URL without query params
+    let baseUrl = this.router.url;
+    const queryIndex = baseUrl.indexOf('?');
+    if (queryIndex > -1) {
+      baseUrl = baseUrl.substring(0, queryIndex);
+    }
+    
+    // Build query string
+    let queryString = '';
+    const queryArray = [];
+    for (const key in queryParams) {
+      if (queryParams[key] !== undefined && queryParams[key] !== null) {
+        queryArray.push(`${key}=${encodeURIComponent(queryParams[key])}`);
+      }
+    }
+    
+    if (queryArray.length > 0) {
+      queryString = '?' + queryArray.join('&');
+    }
+    
+    // Update URL without navigation
+    this.location.go(baseUrl + queryString);
   }
 }

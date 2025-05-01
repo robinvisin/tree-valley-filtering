@@ -12,6 +12,20 @@
     </mat-sidenav>
     
     <mat-sidenav-content class="content-area">
+      <!-- For debugging query parameters, can be removed later -->
+      <!--
+      <div class="debug-container" style="margin-bottom: 15px; color: #666;">
+        <p style="font-size: 0.8rem; margin-bottom: 5px;">Current State:</p>
+        <ul style="list-style: none; padding-left: 10px; font-size: 0.8rem; margin: 0;">
+          <li>Page: {{ pageIndex + 1 }}</li>
+          <li>Search: {{ searchText }}</li>
+          <li>Search Type: {{ searchType }}</li>
+          <li>Sort: {{ sortBy }}</li>
+          <li>Category ID: {{ selectedCategoryId }}</li>
+        </ul>
+      </div>
+      -->
+      
       @if (isLoading) {
         <div class="loading-container">
           <mat-spinner diameter="50"></mat-spinner>
