@@ -37,7 +37,7 @@ export class HomeComponent implements OnInit {
   selectedCategoryId: number = 0; // Default to "Shop All" (0)
   sortBy = 'Alphabetical: A-Z';
   pageIndex = 0;
-  pageSize = 12; // Default page size
+  pageSize = 36; // Default page size
   pendingUrlMatch: string | null = null;
   categoryMap: Map<number, any> = new Map();
   
