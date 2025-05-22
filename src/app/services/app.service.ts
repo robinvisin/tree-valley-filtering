@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError, firstValueFrom } from 'rxjs';
 import { catchError, tap, map } from 'rxjs/operators';
 import { ConnectionService } from './connection.service';
 import { CacheService } from './cache.service';
@@ -18,118 +18,136 @@ export class AppService {
   constructor(
     private connection: ConnectionService,
     private cacheService: CacheService
-  ) { }
+  ) { 
+    // Register background refresh callbacks
+    this.cacheService.registerBackgroundRefresh(this.CATEGORIES_CACHE_KEY, () => {
+      return this.fetchAndCacheCategories();
+    });
+    
+    this.cacheService.registerBackgroundRefresh(this.PRODUCTS_CACHE_KEY, () => {
+      return this.fetchAndCacheProducts();
+    });
+    
+    // Clean up stale cache entries on startup
+    this.cacheService.clearStaleEntries().catch(err => {
+      console.error('Failed to clear stale cache entries:', err);
+    });
+  }
 
-  getCategories(): Observable<Category[]> {
-    // Try to get from cache first
+  getCategories(forceRefresh: boolean = false): Observable<Category[]> {
+    // Try to get from cache first, with background refresh enabled
     return new Observable<Category[]>(observer => {
-      this.cacheService.get<Category[]>(this.CATEGORIES_CACHE_KEY)
+      this.cacheService.get<Category[]>(this.CATEGORIES_CACHE_KEY, { 
+        forceRefresh: forceRefresh,
+        backgroundRefresh: true
+      })
         .then(cachedData => {
           if (cachedData) {
             // Return cached data
             observer.next(this.processCategories(cachedData));
             observer.complete();
           } else {
-            // Fetch from API if not in cache
-            this.connection.get(this.CATEGORIES_URL)
-              .pipe(
-                tap(data => {
-                  // Store in cache
-                  this.cacheService.set(this.CATEGORIES_CACHE_KEY, data);
-                }),
-                map(data => this.processCategories(data)),
-                catchError(error => this.handleError('Error fetching categories', error))
-              )
-              .subscribe({
-                next: data => {
-                  observer.next(data);
-                  observer.complete();
-                },
-                error: err => {
-                  observer.error(err);
-                }
+            // Fetch from API if not in cache or refresh is forced
+            this.fetchAndCacheCategories()
+              .then(data => {
+                observer.next(data);
+                observer.complete();
+              })
+              .catch(err => {
+                observer.error(err);
               });
           }
         })
         .catch(err => {
           // If cache access fails, fetch from API
-          this.connection.get(this.CATEGORIES_URL)
-            .pipe(
-              tap(data => {
-                // Try to store in cache
-                this.cacheService.set(this.CATEGORIES_CACHE_KEY, data).catch(e => {
-                  console.error('Failed to set cache:', e);
-                });
-              }),
-              map(data => this.processCategories(data)),
-              catchError(error => this.handleError('Error fetching categories', error))
-            )
-            .subscribe({
-              next: data => {
-                observer.next(data);
-                observer.complete();
-              },
-              error: err => {
-                observer.error(err);
-              }
+          this.fetchAndCacheCategories()
+            .then(data => {
+              observer.next(data);
+              observer.complete();
+            })
+            .catch(err => {
+              observer.error(err);
             });
         });
     });
   }
+  
+  private async fetchAndCacheCategories(): Promise<Category[]> {
+    try {
+      const response = await firstValueFrom(this.connection.get(this.CATEGORIES_URL));
+      const etag = this.extractETag(response);
+      const data = this.processCategories(response);
+      
+      // Store in cache with etag if available
+      await this.cacheService.set(this.CATEGORIES_CACHE_KEY, response, { etag });
+      
+      return data;
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      throw error;
+    }
+  }
 
-  getProducts(): Observable<Product[]> {
-    // Try to get from cache first
+  getProducts(forceRefresh: boolean = false): Observable<Product[]> {
+    // Try to get from cache first, with background refresh enabled
     return new Observable<Product[]>(observer => {
-      this.cacheService.get<Product[]>(this.PRODUCTS_CACHE_KEY)
+      this.cacheService.get<Product[]>(this.PRODUCTS_CACHE_KEY, { 
+        forceRefresh: forceRefresh,
+        backgroundRefresh: true
+      })
         .then(cachedData => {
           if (cachedData) {
             // Return cached data
             observer.next(cachedData);
             observer.complete();
           } else {
-            // Fetch from API if not in cache
-            this.connection.get(this.PRODUCTS_URL)
-              .pipe(
-                tap(data => {
-                  // Store in cache
-                  this.cacheService.set(this.PRODUCTS_CACHE_KEY, data);
-                }),
-                catchError(error => this.handleError('Error fetching products', error))
-              )
-              .subscribe({
-                next: data => {
-                  observer.next(data);
-                  observer.complete();
-                },
-                error: err => {
-                  observer.error(err);
-                }
+            // Fetch from API if not in cache or refresh is forced
+            this.fetchAndCacheProducts()
+              .then(data => {
+                observer.next(data);
+                observer.complete();
+              })
+              .catch(err => {
+                observer.error(err);
               });
           }
         })
         .catch(err => {
           // If cache access fails, fetch from API
-          this.connection.get(this.PRODUCTS_URL)
-            .pipe(
-              tap(data => {
-                // Try to store in cache
-                this.cacheService.set(this.PRODUCTS_CACHE_KEY, data).catch(e => {
-                  console.error('Failed to set cache:', e);
-                });
-              }),
-              catchError(error => this.handleError('Error fetching products', error))
-            )
-            .subscribe({
-              next: data => {
-                observer.next(data);
-                observer.complete();
-              },
-              error: err => {
-                observer.error(err);
-              }
+          this.fetchAndCacheProducts()
+            .then(data => {
+              observer.next(data);
+              observer.complete();
+            })
+            .catch(err => {
+              observer.error(err);
             });
         });
     });
+  }
+  
+  private async fetchAndCacheProducts(): Promise<Product[]> {
+    try {
+      const response = await firstValueFrom(this.connection.get(this.PRODUCTS_URL));
+      const etag = this.extractETag(response);
+      
+      // Store in cache with etag if available
+      await this.cacheService.set(this.PRODUCTS_CACHE_KEY, response, { etag });
+      
+      return response;
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      throw error;
+    }
+  }
+  
+  // Helper method to extract ETag from response if available
+  private extractETag(response: any): string | undefined {
+    // Check if the response has an ETag from our connection service
+    if (response && response.__etag) {
+      return response.__etag;
+    }
+    return undefined;
   }
 
   // Process categories to build a tree structure and filter out invisible categories

@@ -7,6 +7,8 @@ interface AppDBSchema extends DBSchema {
     value: {
       data: any;
       timestamp: number;
+      version: string;
+      etag?: string;
     };
   };
 }
@@ -20,6 +22,8 @@ export class CacheService {
   private readonly STORE_NAME = 'cache';
   private readonly VERSION = 1;
   private readonly DEFAULT_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+  private readonly REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes in milliseconds
+  private readonly CACHE_VERSION = '1.0.0'; // Used to invalidate cache when structure changes
   private pendingOperations = 0;
   private dbClosing = false;
 
@@ -69,30 +73,76 @@ export class CacheService {
     }
   }
 
-  async get<T>(key: string): Promise<T | null> {
+  async get<T>(key: string, options: { forceRefresh?: boolean, backgroundRefresh?: boolean } = {}): Promise<T | null> {
     return this.performOperation(async (db) => {
       const cachedItem = await db.get(this.STORE_NAME, key);
+      const now = Date.now();
       
-      if (!cachedItem) {
+      // Case 1: No cached data or forced refresh
+      if (!cachedItem || options.forceRefresh) {
         return null;
       }
       
-      const now = Date.now();
-      if (now - cachedItem.timestamp > this.DEFAULT_EXPIRY) {
-        // Cache expired, remove it
+      // Case 2: Version mismatch - cache structure has changed
+      if (cachedItem.version !== this.CACHE_VERSION) {
         await db.delete(this.STORE_NAME, key);
         return null;
+      }
+      
+      // Case 3: Expired cache
+      if (now - cachedItem.timestamp > this.DEFAULT_EXPIRY) {
+        await db.delete(this.STORE_NAME, key);
+        return null;
+      }
+      
+      // Case 4: Cache is valid but needs background refresh
+      if (options.backgroundRefresh !== false && now - cachedItem.timestamp > this.REFRESH_INTERVAL) {
+        // We don't await here - this is a background operation
+        this.triggerBackgroundRefresh(key);
       }
       
       return cachedItem.data as T;
     });
   }
+  
+  private backgroundRefreshCallbacks = new Map<string, () => Promise<any>>();
+  
+  registerBackgroundRefresh(key: string, refreshCallback: () => Promise<any>): void {
+    this.backgroundRefreshCallbacks.set(key, refreshCallback);
+  }
+  
+  private async triggerBackgroundRefresh(key: string): Promise<void> {
+    const refreshCallback = this.backgroundRefreshCallbacks.get(key);
+    if (refreshCallback) {
+      try {
+        // Execute the refresh callback to get fresh data
+        await refreshCallback();
+      } catch (error) {
+        console.error(`Background refresh failed for key ${key}:`, error);
+      }
+    }
+  }
 
-  async set(key: string, data: any): Promise<void> {
+  async set(key: string, data: any, options: { etag?: string } = {}): Promise<void> {
     return this.performOperation(async (db) => {
+      const cachedItem = await db.get(this.STORE_NAME, key);
+      
+      // If we have an etag and it matches the existing one, data hasn't changed
+      if (options.etag && cachedItem && cachedItem.etag === options.etag) {
+        // Just update the timestamp to show we checked it
+        await db.put(this.STORE_NAME, {
+          ...cachedItem,
+          timestamp: Date.now()
+        }, key);
+        return;
+      }
+      
+      // Store new or updated data
       await db.put(this.STORE_NAME, {
         data,
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        version: this.CACHE_VERSION,
+        etag: options.etag
       }, key);
     });
   }
@@ -106,6 +156,30 @@ export class CacheService {
   async clear(): Promise<void> {
     return this.performOperation(async (db) => {
       await db.clear(this.STORE_NAME);
+    });
+  }
+  
+  async clearStaleEntries(): Promise<void> {
+    return this.performOperation(async (db) => {
+      const now = Date.now();
+      const tx = db.transaction(this.STORE_NAME, 'readwrite');
+      const store = tx.objectStore(this.STORE_NAME);
+      
+      // Get all keys
+      const keys = await store.getAllKeys();
+      
+      for (const key of keys) {
+        const item = await store.get(key);
+        
+        // Delete if item is expired, has old version, or is null
+        if (!item || 
+            item.version !== this.CACHE_VERSION || 
+            now - item.timestamp > this.DEFAULT_EXPIRY) {
+          await store.delete(key);
+        }
+      }
+      
+      await tx.done;
     });
   }
 }

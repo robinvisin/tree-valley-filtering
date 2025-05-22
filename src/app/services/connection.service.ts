@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpRequest, HttpParams, HttpParameterCodec } from '@angular/common/http';
 // import { Headers, RequestOptions, URLSearchParams, Http, RequestMethod, Request } from '@angular/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class ConnectionService {
@@ -16,7 +17,26 @@ export class ConnectionService {
 
 
 	get(url): Observable<any> {
-		return this.client.get(url);
+		return this.client.get(url, {
+			observe: 'response',
+			headers: this.headers
+		}).pipe(
+			map(response => {
+				// Add etag to the response object if it exists
+				const etag = response.headers.get('ETag');
+				const body = response.body;
+				
+				if (etag && body) {
+					// Add etag to the response body for caching purposes
+					return {
+						...body,
+						__etag: etag
+					};
+				}
+				
+				return body;
+			})
+		);
 	}
 
 	getContent(url): Observable<any> {
