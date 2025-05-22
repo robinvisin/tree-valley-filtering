@@ -9,6 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { RouterModule } from '@angular/router';
 import { Product } from '@model/product.model';
+import { ImageService } from '../../services/image.service';
 
 @Component({
   selector: 'app-product-grid',
@@ -42,6 +43,8 @@ export class ProductGridComponent implements OnInit {
 
   pageSizeOptions = [8, 12, 16, 24, 36];
   length = 0; // Total number of items
+  
+  constructor(private imageService: ImageService) {}
   
   ngOnInit(): void {
     this.updateDisplayedProducts();

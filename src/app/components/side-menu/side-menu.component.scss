@@ -64,6 +64,9 @@
 
       .child-category .category-name {
         font-size: 0.95rem;
+        position: relative;
+        top: 0;
+        left: 0;
       }
 
       .grandchild-category .category-name {
@@ -78,13 +81,14 @@
       .expand-icon {
         cursor: pointer;
         font-size: 14px;
-        min-width: 14px;
-        height: 14px;
-        line-height: 14px;
+        min-width: 16px;
+        height: 16px;
+        line-height: 16px;
         color: #888;
         display: inline-block;
         text-align: center;
         margin-left: 5px;
+        font-family: Arial, sans-serif; /* Use a standard font that properly displays special characters */
       }
     }
     
@@ -106,6 +110,8 @@
     overflow: visible !important;
     .mdc-list-item__primary-text {
       overflow: visible;
+      display: flex;
+      justify-content: space-between;
     }
   }
 }
