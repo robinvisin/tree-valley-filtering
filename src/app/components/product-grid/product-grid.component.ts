@@ -38,10 +38,10 @@ export class ProductGridComponent implements OnInit {
   displayedProducts: Product[] = [];
   
   @Input() pageIndex = 0;
-  @Input() pageSize = 40;
+  @Input() pageSize = 30;
   @Output() pageChange = new EventEmitter<any>();
 
-  pageSizeOptions = [15, 20, 25, 30, 35, 40, 45, 50];
+  pageSizeOptions = [30, 60, 90];
   length = 0; // Total number of items
   
   constructor(private imageService: ImageService) {}

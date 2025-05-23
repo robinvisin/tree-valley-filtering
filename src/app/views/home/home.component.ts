@@ -37,7 +37,7 @@ export class HomeComponent implements OnInit {
   selectedCategoryId: number = 0; // Default to "Shop All" (0)
   sortBy = 'Alphabetical: A-Z';
   pageIndex = 0;
-  pageSize = 40; // Default page size
+  pageSize = 30; // Default page size
   pendingUrlMatch: string | null = null;
   categoryMap: Map<number, any> = new Map();
   
@@ -126,7 +126,7 @@ export class HomeComponent implements OnInit {
       // Handle page size parameter
       const pageSize = queryParams.get('size');
       if (pageSize && !isNaN(Number(pageSize))) {
-        const validPageSizes = [15, 20, 25, 30, 35, 40, 45, 50];
+        const validPageSizes = [30, 60, 90];
         const size = Number(pageSize);
         if (validPageSizes.includes(size)) {
           this.pageSize = size;
@@ -430,7 +430,7 @@ export class HomeComponent implements OnInit {
     }
     
     // Only add page size if not the default
-    if (this.pageSize !== 40) {
+    if (this.pageSize !== 30) {
       queryParams.size = this.pageSize;
     }
     
@@ -490,7 +490,7 @@ export class HomeComponent implements OnInit {
       
       if (savedPageSize) {
         const pageSize = Number(savedPageSize);
-        const validPageSizes = [15, 20, 25, 30, 35, 40, 45, 50];
+        const validPageSizes = [30, 60, 90];
         if (validPageSizes.includes(pageSize)) {
           this.pageSize = pageSize;
         }
