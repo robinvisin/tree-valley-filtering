@@ -38,10 +38,10 @@ export class ProductGridComponent implements OnInit {
   displayedProducts: Product[] = [];
   
   @Input() pageIndex = 0;
-  @Input() pageSize = 36;
+  @Input() pageSize = 40;
   @Output() pageChange = new EventEmitter<any>();
 
-  pageSizeOptions = [12, 16, 24, 36];
+  pageSizeOptions = [15, 20, 25, 30, 35, 40, 45, 50];
   length = 0; // Total number of items
   
   constructor(private imageService: ImageService) {}
@@ -189,5 +189,8 @@ export class ProductGridComponent implements OnInit {
     this.pageIndex = e.pageIndex;
     this.pageChange.emit(e);
     this.updateDisplayedProducts();
+    
+    // Scroll to top when changing pages or page size
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

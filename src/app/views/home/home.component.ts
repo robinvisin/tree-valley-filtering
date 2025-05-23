@@ -37,7 +37,7 @@ export class HomeComponent implements OnInit {
   selectedCategoryId: number = 0; // Default to "Shop All" (0)
   sortBy = 'Alphabetical: A-Z';
   pageIndex = 0;
-  pageSize = 36; // Default page size
+  pageSize = 40; // Default page size
   pendingUrlMatch: string | null = null;
   categoryMap: Map<number, any> = new Map();
   
@@ -49,6 +49,9 @@ export class HomeComponent implements OnInit {
   ) {}
   
   ngOnInit(): void {
+    // Load user preferences from session storage
+    this.loadUserPreferences();
+    
     // Load products from API
     this.loadProducts();
     
@@ -123,7 +126,7 @@ export class HomeComponent implements OnInit {
       // Handle page size parameter
       const pageSize = queryParams.get('size');
       if (pageSize && !isNaN(Number(pageSize))) {
-        const validPageSizes = [8, 12, 16, 24, 36];
+        const validPageSizes = [15, 20, 25, 30, 35, 40, 45, 50];
         const size = Number(pageSize);
         if (validPageSizes.includes(size)) {
           this.pageSize = size;
@@ -392,6 +395,9 @@ export class HomeComponent implements OnInit {
     this.sortBy = sortOption;
     this.pageIndex = 0;
     
+    // Save sort preference to session storage
+    this.saveUserPreferences();
+    
     // Update URL with new state
     this.updateUrlWithState();
   }
@@ -399,6 +405,9 @@ export class HomeComponent implements OnInit {
   onPageChange(event: any): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
+    
+    // Save page size preference to session storage
+    this.saveUserPreferences();
     
     // Update URL with new state
     this.updateUrlWithState();
@@ -421,7 +430,7 @@ export class HomeComponent implements OnInit {
     }
     
     // Only add page size if not the default
-    if (this.pageSize !== 12) {
+    if (this.pageSize !== 40) {
       queryParams.size = this.pageSize;
     }
     
@@ -469,5 +478,49 @@ export class HomeComponent implements OnInit {
     
     // Update URL without navigation
     this.location.go(baseUrl + queryString);
+  }
+  
+  /**
+   * Load user preferences from session storage
+   */
+  private loadUserPreferences(): void {
+    try {
+      const savedPageSize = sessionStorage.getItem('pageSize');
+      const savedSortBy = sessionStorage.getItem('sortBy');
+      
+      if (savedPageSize) {
+        const pageSize = Number(savedPageSize);
+        const validPageSizes = [15, 20, 25, 30, 35, 40, 45, 50];
+        if (validPageSizes.includes(pageSize)) {
+          this.pageSize = pageSize;
+        }
+      }
+      
+      if (savedSortBy) {
+        const validSortOptions = [
+          'Alphabetical: A-Z',
+          'Alphabetical: Z-A',
+          'Featured Items'
+        ];
+        
+        if (validSortOptions.includes(savedSortBy)) {
+          this.sortBy = savedSortBy;
+        }
+      }
+    } catch (error) {
+      console.warn('Error loading user preferences from session storage:', error);
+    }
+  }
+  
+  /**
+   * Save user preferences to session storage
+   */
+  private saveUserPreferences(): void {
+    try {
+      sessionStorage.setItem('pageSize', this.pageSize.toString());
+      sessionStorage.setItem('sortBy', this.sortBy);
+    } catch (error) {
+      console.warn('Error saving user preferences to session storage:', error);
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -27,7 +27,7 @@ export interface SearchFilter {
   templateUrl: './filter-bar.component.html',
   styleUrl: './filter-bar.component.scss'
 })
-export class FilterBarComponent {
+export class FilterBarComponent implements OnInit {
   @Input() title: string = 'Broadleaf Evergreens';
   @Input() description: string = '';
   @Input() set initialSearchText(value: string) {
@@ -41,6 +41,11 @@ export class FilterBarComponent {
   searchText = '';
   searchType = 'all';
   sortOption = 'Alphabetical: A-Z';
+  
+  ngOnInit(): void {
+    // Load sort preference from session storage
+    this.loadSortPreference();
+  }
 
   @Output() searchChange = new EventEmitter<SearchFilter>();
   @Output() sortChange = new EventEmitter<string>();
@@ -82,5 +87,28 @@ export class FilterBarComponent {
       text: '',
       searchType: this.searchType
     });
+  }
+  
+  /**
+   * Load sort preference from session storage
+   */
+  private loadSortPreference(): void {
+    try {
+      const savedSortBy = sessionStorage.getItem('sortBy');
+      
+      if (savedSortBy) {
+        const validSortOptions = [
+          'Alphabetical: A-Z',
+          'Alphabetical: Z-A',
+          'Featured Items'
+        ];
+        
+        if (validSortOptions.includes(savedSortBy)) {
+          this.sortOption = savedSortBy;
+        }
+      }
+    } catch (error) {
+      console.warn('Error loading sort preference from session storage:', error);
+    }
   }
 }
