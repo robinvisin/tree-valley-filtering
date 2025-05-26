@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, NavigationExtras } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { AppService } from '@service/app.service';
 import { Product } from '@model/product.model';
 import { SideMenuComponent } from '@component/side-menu/side-menu.component';
@@ -19,6 +20,7 @@ import { Location } from '@angular/common';
     CommonModule,
     MatSidenavModule,
     MatProgressSpinnerModule,
+    MatPaginatorModule,
     SideMenuComponent,
     FilterBarComponent,
     ProductGridComponent
@@ -40,6 +42,48 @@ export class HomeComponent implements OnInit {
   pageSize = 30; // Default page size
   pendingUrlMatch: string | null = null;
   categoryMap: Map<number, any> = new Map();
+
+  get totalProducts(): number {
+    return this.getFilteredProducts().length;
+  }
+
+  get totalPages(): number {
+    return Math.ceil(this.totalProducts / this.pageSize);
+  }
+
+  private getFilteredProducts(): Product[] {
+    return this.products.filter(product => {
+      let matchesSearch = true;
+      
+      if (this.searchText) {
+        const searchTermLower = this.searchText.toLowerCase();
+        
+        switch(this.searchType) {
+          case 'name':
+            matchesSearch = product.name.toLowerCase().includes(searchTermLower);
+            break;
+            
+          case 'latin':
+            matchesSearch = product.fields && 
+                           product.fields['Latin Name'] && 
+                           product.fields['Latin Name'].toLowerCase().includes(searchTermLower);
+            break;
+            
+          case 'all':
+          default:
+            matchesSearch = product.name.toLowerCase().includes(searchTermLower) || 
+                           (product.fields && Object.values(product.fields).some(val => 
+                             val.toLowerCase().includes(searchTermLower)
+                           ));
+            break;
+        }
+      }
+        
+      const matchesCategory = !this.selectedCategoryId || this.selectedCategoryId === 0 || product.categories.includes(this.selectedCategoryId);
+      
+      return matchesSearch && matchesCategory;
+    });
+  }
   
   constructor(
     private appService: AppService,
@@ -220,25 +264,27 @@ export class HomeComponent implements OnInit {
     }
   }
   
+  // Helper function to normalize URLs for consistent comparison
+  private normalizeUrl(url: string): string {
+    if (!url) return '/';
+    
+    // Remove leading and trailing slashes, then add them back consistently
+    let normalized = url.replace(/^\/+|\/+$/g, '');
+    
+    // Add single leading and trailing slash
+    normalized = '/' + normalized + '/';
+    
+    // Convert to lowercase for case-insensitive matching
+    return normalized.toLowerCase();
+  }
+
   // Find a category by its URL
   findCategoryByUrl(url: string): void {
     if (!this.categories || this.categories.length === 0) {
       return; // Wait for categories to load
     }
     
-    // Clean up the input URL for matching
-    // Ensure consistent format: starts with '/' and ends with '/'
-    let normalizedUrl = url;
-    if (!normalizedUrl.startsWith('/')) {
-      normalizedUrl = '/' + normalizedUrl;
-    }
-    if (!normalizedUrl.endsWith('/')) {
-      normalizedUrl += '/';
-    }
-    
-    // Convert to lowercase for case-insensitive matching
-    normalizedUrl = normalizedUrl.toLowerCase();
-    
+    const normalizedUrl = this.normalizeUrl(url);
     console.log('Looking for URL:', normalizedUrl);
     
     // Recursive function to search through category tree
@@ -246,33 +292,17 @@ export class HomeComponent implements OnInit {
       for (const category of categories) {
         if (!category.url) continue; // Skip if no URL
         
-        // Normalize category URL for comparison
-        let categoryUrl = category.url;
-        if (!categoryUrl.startsWith('/')) {
-          categoryUrl = '/' + categoryUrl;
-        }
-        if (!categoryUrl.endsWith('/')) {
-          categoryUrl += '/';
-        }
-        categoryUrl = categoryUrl.toLowerCase();
-        
+        const categoryUrl = this.normalizeUrl(category.url);
         console.log('Comparing with:', categoryUrl, category.id, category.name);
         
-        // Try exact match first
+        // Try exact match
         if (categoryUrl === normalizedUrl) {
           console.log('Found exact match:', category.name, category.id);
           return category.id;
         }
         
-        // Check removing trailing slash
-        if (categoryUrl.slice(0, -1) === normalizedUrl.slice(0, -1)) {
-          console.log('Found match without trailing slash:', category.name, category.id);
-          return category.id;
-        }
-        
-        // Also try matching by name in URL
-        // Convert category name to slug format and compare
-        const nameSlug = '/' + category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '/';
+        // Also try matching by name slug
+        const nameSlug = this.normalizeUrl(category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''));
         if (nameSlug === normalizedUrl) {
           console.log('Found match by name slug:', category.name, category.id);
           return category.id;
@@ -403,6 +433,9 @@ export class HomeComponent implements OnInit {
   }
   
   onPageChange(event: any): void {
+    const previousPageIndex = this.pageIndex;
+    const previousPageSize = this.pageSize;
+    
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
     
@@ -412,8 +445,15 @@ export class HomeComponent implements OnInit {
     // Update URL with new state
     this.updateUrlWithState();
     
-    // Scroll to top when changing pages
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Scroll to top only when page index changes, not when page size changes
+    if (previousPageIndex !== this.pageIndex) {
+      // Use setTimeout to ensure DOM updates are complete before scrolling
+      setTimeout(() => {
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      }, 0);
+    }
   }
   
   /**

@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { PageEvent } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-pagination',
@@ -13,7 +14,9 @@ import { MatIconModule } from '@angular/material/icon';
 export class PaginationComponent {
   @Input() currentPage = 0;
   @Input() totalPages = 0;
-  @Output() pageChange = new EventEmitter<number>();
+  @Input() pageSize = 30;
+  @Input() length = 0;
+  @Output() pageChange = new EventEmitter<PageEvent>();
   
   get pages(): number[] {
     const pageArray: number[] = [];
@@ -62,30 +65,41 @@ export class PaginationComponent {
   }
   
   onPageClick(page: number): void {
-    this.pageChange.emit(page);
+    if (page !== this.currentPage) {
+      this.emitPageEvent(page);
+    }
   }
   
   onFirst(): void {
     if (this.currentPage !== 0) {
-      this.pageChange.emit(0);
+      this.emitPageEvent(0);
     }
   }
   
   onPrevious(): void {
     if (this.currentPage > 0) {
-      this.pageChange.emit(this.currentPage - 1);
+      this.emitPageEvent(this.currentPage - 1);
     }
   }
   
   onNext(): void {
     if (this.currentPage < this.totalPages - 1) {
-      this.pageChange.emit(this.currentPage + 1);
+      this.emitPageEvent(this.currentPage + 1);
     }
   }
   
   onLast(): void {
     if (this.currentPage !== this.totalPages - 1) {
-      this.pageChange.emit(this.totalPages - 1);
+      this.emitPageEvent(this.totalPages - 1);
     }
+  }
+
+  private emitPageEvent(pageIndex: number): void {
+    const pageEvent: PageEvent = {
+      pageIndex: pageIndex,
+      pageSize: this.pageSize,
+      length: this.length
+    };
+    this.pageChange.emit(pageEvent);
   }
 }

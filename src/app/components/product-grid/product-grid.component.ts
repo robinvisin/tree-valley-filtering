@@ -189,8 +189,5 @@ export class ProductGridComponent implements OnInit {
     this.pageIndex = e.pageIndex;
     this.pageChange.emit(e);
     this.updateDisplayedProducts();
-    
-    // Scroll to top when changing pages or page size
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
