@@ -9,6 +9,7 @@ import { Product } from '@model/product.model';
 import { SideMenuComponent } from '@component/side-menu/side-menu.component';
 import { FilterBarComponent } from '@component/filter-bar/filter-bar.component';
 import { ProductGridComponent } from '@component/product-grid/product-grid.component';
+import { ScrollToTopComponent } from '@component/scroll-to-top/scroll-to-top.component';
 import { Location } from '@angular/common';
 
 @Component({
@@ -23,7 +24,8 @@ import { Location } from '@angular/common';
     MatPaginatorModule,
     SideMenuComponent,
     FilterBarComponent,
-    ProductGridComponent
+    ProductGridComponent,
+    ScrollToTopComponent
   ]
 })
 export class HomeComponent implements OnInit {
