@@ -16,8 +16,7 @@
   .sidenav-container {
     display: flex;
     overflow: visible;
-    height: auto !important;
-    min-height: auto !important;
+    min-height: 100vh;
     position: relative;
     border-radius: 0;
     
@@ -27,11 +26,14 @@
     
     ::ng-deep .mat-drawer-inner-container {
       overflow: visible !important;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
     
     ::ng-deep .mat-drawer-content {
       height: auto !important;
-      min-height: 100% !important;
+      min-height: 100vh !important;
       overflow: visible !important;
       position: relative !important;
       margin-left: 0 !important; /* Remove default margin */
@@ -42,7 +44,7 @@
       min-width: 250px;
       max-width: 250px;
       border-right: 1px solid #e0e0e0;
-      height: auto !important;
+      min-height: 100vh;
       overflow: visible !important;
     }
     
@@ -50,6 +52,9 @@
       height: 100%;
       width: 100%;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
     
     .content-area {

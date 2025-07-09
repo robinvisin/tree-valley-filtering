@@ -190,4 +190,22 @@ export class ProductGridComponent implements OnInit {
     this.pageChange.emit(e);
     this.updateDisplayedProducts();
   }
+  
+  scrollToTop(): void {
+    // Try smooth scrolling first
+    try {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: 'smooth'
+      });
+    } catch (error) {
+      // Fallback for older browsers
+      window.scrollTo(0, 0);
+    }
+    
+    // Alternative methods for better browser support
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
 }
