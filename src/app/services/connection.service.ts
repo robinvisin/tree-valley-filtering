@@ -25,15 +25,17 @@ export class ConnectionService {
 				// Add etag to the response object if it exists
 				const etag = response.headers.get('ETag');
 				const body = response.body;
-				
+
 				if (etag && body) {
-					// Add etag to the response body for caching purposes
-					return {
-						...body,
-						__etag: etag
-					};
+					// Preserve arrays — spreading `{...arr, __etag}` turns them into objects
+					// and breaks downstream `.filter()` / `.map()` calls
+					if (Array.isArray(body)) {
+						Object.defineProperty(body, '__etag', { value: etag, enumerable: false, configurable: true });
+						return body;
+					}
+					return { ...body, __etag: etag };
 				}
-				
+
 				return body;
 			})
 		);

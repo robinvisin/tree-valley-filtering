@@ -24,7 +24,7 @@ export class CacheService {
   private readonly DEFAULT_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
   private readonly REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes in milliseconds
   private readonly META_CHECK_INTERVAL = 60 * 1000; // 1 minute in milliseconds
-  private readonly CACHE_VERSION = '1.0.0'; // Used to invalidate cache when structure changes
+  private readonly CACHE_VERSION = '1.1.0'; // Bumped to invalidate old entries stored as objects (pre ETag-array fix)
   private pendingOperations = 0;
   private dbClosing = false;
   private lastMetaCheck = 0;
