@@ -12,26 +12,48 @@ import { Product } from '@model/product.model';
 export class AppService {
   private readonly CATEGORIES_CACHE_KEY = 'categories';
   private readonly PRODUCTS_CACHE_KEY = 'products';
-  private readonly CATEGORIES_URL = 'https://ribon-cdn.s3.us-east-1.amazonaws.com/e1jkv5nh46/categories.json';
-  private readonly PRODUCTS_URL = 'https://ribon-cdn.s3.us-east-1.amazonaws.com/e1jkv5nh46/all_plants.json';
+
+  // CDN URLs - tree-valley-cdn-986339315313 is the AWS-account-scoped bucket the backend writes to
+  private readonly CDN_BASE_URL = 'https://tree-valley-cdn-986339315313.s3.us-east-1.amazonaws.com/e1jkv5nh46';
+  private readonly CATEGORIES_URL = `${this.CDN_BASE_URL}/categories.json`;
+  private readonly PRODUCTS_URL = `${this.CDN_BASE_URL}/all_plants.json`;
+  private readonly CACHE_META_URL = `${this.CDN_BASE_URL}/cache_meta.json`;
 
   constructor(
     private connection: ConnectionService,
     private cacheService: CacheService
-  ) { 
+  ) {
     // Register background refresh callbacks
     this.cacheService.registerBackgroundRefresh(this.CATEGORIES_CACHE_KEY, () => {
       return this.fetchAndCacheCategories();
     });
-    
+
     this.cacheService.registerBackgroundRefresh(this.PRODUCTS_CACHE_KEY, () => {
       return this.fetchAndCacheProducts();
     });
-    
+
     // Clean up stale cache entries on startup
     this.cacheService.clearStaleEntries().catch(err => {
       console.error('Failed to clear stale cache entries:', err);
     });
+
+    // Check for server cache version changes periodically
+    this.checkForCacheUpdates();
+  }
+
+  /**
+   * Check server for cache version changes and invalidate if needed
+   */
+  private async checkForCacheUpdates(): Promise<void> {
+    try {
+      const needsRefresh = await this.cacheService.checkServerCacheVersion(this.CACHE_META_URL);
+      if (needsRefresh) {
+        console.log('Server cache updated, invalidating local cache...');
+        await this.cacheService.clear();
+      }
+    } catch (error) {
+      console.error('Error checking for cache updates:', error);
+    }
   }
 
   getCategories(forceRefresh: boolean = false): Observable<Category[]> {

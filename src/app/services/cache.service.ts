@@ -23,9 +23,12 @@ export class CacheService {
   private readonly VERSION = 1;
   private readonly DEFAULT_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
   private readonly REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes in milliseconds
+  private readonly META_CHECK_INTERVAL = 60 * 1000; // 1 minute in milliseconds
   private readonly CACHE_VERSION = '1.0.0'; // Used to invalidate cache when structure changes
   private pendingOperations = 0;
   private dbClosing = false;
+  private lastMetaCheck = 0;
+  private serverCacheVersion: string | null = null;
 
   constructor() {}
 
@@ -164,22 +167,75 @@ export class CacheService {
       const now = Date.now();
       const tx = db.transaction(this.STORE_NAME, 'readwrite');
       const store = tx.objectStore(this.STORE_NAME);
-      
+
       // Get all keys
       const keys = await store.getAllKeys();
-      
+
       for (const key of keys) {
         const item = await store.get(key);
-        
+
         // Delete if item is expired, has old version, or is null
-        if (!item || 
-            item.version !== this.CACHE_VERSION || 
+        if (!item ||
+            item.version !== this.CACHE_VERSION ||
             now - item.timestamp > this.DEFAULT_EXPIRY) {
           await store.delete(key);
         }
       }
-      
+
       await tx.done;
     });
+  }
+
+  /**
+   * Check server cache metadata for version changes
+   * Returns true if cache should be invalidated
+   */
+  async checkServerCacheVersion(metaUrl: string): Promise<boolean> {
+    const now = Date.now();
+
+    // Only check every META_CHECK_INTERVAL
+    if (now - this.lastMetaCheck < this.META_CHECK_INTERVAL) {
+      return false;
+    }
+
+    this.lastMetaCheck = now;
+
+    try {
+      const response = await fetch(metaUrl, {
+        cache: 'no-cache',
+        headers: { 'Cache-Control': 'no-cache' }
+      });
+
+      if (!response.ok) {
+        return false;
+      }
+
+      const meta = await response.json();
+
+      if (!meta.version) {
+        return false;
+      }
+
+      // If we have a stored version and it's different, cache is stale
+      if (this.serverCacheVersion && this.serverCacheVersion !== meta.version) {
+        console.log(`Server cache version changed: ${this.serverCacheVersion} -> ${meta.version}`);
+        this.serverCacheVersion = meta.version;
+        return true;
+      }
+
+      // Store the current version
+      this.serverCacheVersion = meta.version;
+      return false;
+    } catch (error) {
+      console.error('Failed to check server cache version:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get the current server cache version
+   */
+  getServerCacheVersion(): string | null {
+    return this.serverCacheVersion;
   }
 }
