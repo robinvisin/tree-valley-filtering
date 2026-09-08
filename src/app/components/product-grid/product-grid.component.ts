@@ -191,6 +191,14 @@ export class ProductGridComponent implements OnInit {
     this.updateDisplayedProducts();
   }
   
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    const defaultUrl = this.imageService.getDefaultImageUrl();
+    if (img.src !== defaultUrl) {
+      img.src = defaultUrl;
+    }
+  }
+
   scrollToTop(): void {
     // Try smooth scrolling first
     try {

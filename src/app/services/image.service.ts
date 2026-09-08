@@ -17,4 +17,8 @@ export class ImageService {
     }
     return imageUrl;
   }
+
+  getDefaultImageUrl(): string {
+    return this.DEFAULT_IMAGE_URL;
+  }
 }
