@@ -10,7 +10,7 @@
       <a [href]="product.custom_url?.url || '/product/' + product.id" class="product-link">
         <mat-card class="product-card">
           <div class="image-container">
-            <img mat-card-image [src]="imageService.getProductImageUrl(product.image)" [alt]="product.name">
+            <img mat-card-image [src]="imageService.getProductImageUrl(product.image)" [alt]="product.name" (error)="onImageError($event)">
           </div>
           <mat-card-content>
             <h3 class="product-name">{{ product.name }}</h3>
